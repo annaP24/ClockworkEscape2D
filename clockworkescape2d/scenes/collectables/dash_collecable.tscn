@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dkoqbciciixrj"]
+
+[ext_resource type="Script" uid="uid://dt7f0qf4515w8" path="res://scenes/collectables/collectable.gd" id="1_1hola"]
+[ext_resource type="Texture2D" uid="uid://dxws3etb031h2" path="res://scenes/collectables/assets/Dash.png" id="2_1hola"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_747f0"]
+radius = 23.194826
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_vtu06"]
+radius = 38.0
+
+[node name="DashCollecable" type="StaticBody2D" unique_id=2039796153]
+collision_layer = 0
+script = ExtResource("1_1hola")
+collectable_type = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=221952982]
+scale = Vector2(0.08, 0.08)
+texture = ExtResource("2_1hola")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1575378268]
+shape = SubResource("CircleShape2D_747f0")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1259342180]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1271064921]
+shape = SubResource("CircleShape2D_vtu06")
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]

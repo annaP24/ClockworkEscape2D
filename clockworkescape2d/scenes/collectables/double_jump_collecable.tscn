@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://bqy7lfj8kw7qy"]
+
+[ext_resource type="Script" uid="uid://dt7f0qf4515w8" path="res://scenes/collectables/collectable.gd" id="1_4oc6q"]
+[ext_resource type="Texture2D" uid="uid://dr2yjcf026oa2" path="res://scenes/collectables/assets/DoubleJump.png" id="2_4oc6q"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_747f0"]
+radius = 24.5153
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_vtu06"]
+radius = 42.047592
+
+[node name="DoubleJumpCollecable" type="StaticBody2D" unique_id=2039796153]
+collision_layer = 0
+script = ExtResource("1_4oc6q")
+collectable_type = 1
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=221952982]
+scale = Vector2(0.08, 0.08)
+texture = ExtResource("2_4oc6q")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1575378268]
+shape = SubResource("CircleShape2D_747f0")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1259342180]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1271064921]
+shape = SubResource("CircleShape2D_vtu06")
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]

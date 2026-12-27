@@ -4,8 +4,8 @@ class_name LevelPick
 signal load_level(path_to_level: String, level_id: int)
 const LEVELS_PER_PAGE := 4
 const PAGE_WIDTH := 1280.0
-const TOTAL_PAGES := 6
-const TOTAL_LEVELS := 24
+const TOTAL_PAGES := 10
+const TOTAL_LEVELS := 40
 
 @onready var levels_root: Node2D = %Levels
 @onready var left_button: TextureButton = %ButtonLeft
@@ -143,7 +143,7 @@ func _apply_page() -> void:
 			continue
 		level.update_id(actual_level_id)
 		level.parent = self
-		level.is_unlocked = actual_level_id <= max_level_unlocked
+		level.is_unlocked = actual_level_id <= max_level_unlocked and not GameSaveManager.all_level_paths[actual_level_id - 1].is_empty()
 		if level.is_unlocked:
 			level.set_sprite_state(level.ButtonState.IDLE)
 		else:

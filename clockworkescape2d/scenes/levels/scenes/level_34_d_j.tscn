@@ -1,0 +1,141 @@
+[gd_scene format=4 uid="uid://b8gsknr8yhmnu"]
+
+[ext_resource type="PackedScene" uid="uid://dtoercglc7src" path="res://scenes/levels/level_base.tscn" id="1_1s4mr"]
+[ext_resource type="PackedScene" uid="uid://d2d4snixdg62a" path="res://scenes/collectables/collectable.tscn" id="2_8uws7"]
+[ext_resource type="PackedScene" uid="uid://bymnpebrbbpjp" path="res://scenes/platforms/dissapearing_platform/dissapearing_platform.tscn" id="2_d2m4j"]
+[ext_resource type="PackedScene" uid="uid://dwb5qoh4vb8ry" path="res://scenes/platforms/rotate_anchor/rotation_anchor_clock.tscn" id="3_ibho7"]
+[ext_resource type="PackedScene" uid="uid://bjww3w1a45857" path="res://scenes/platforms/small_platform/small_platform.tscn" id="4_8uws7"]
+[ext_resource type="PackedScene" uid="uid://bplsendp5hnvw" path="res://scenes/obstacles/spikes/spikes.tscn" id="5_xd12u"]
+[ext_resource type="PackedScene" uid="uid://bw48g65rbks06" path="res://scenes/obstacles/pendent/pendent.tscn" id="6_ibho7"]
+[ext_resource type="PackedScene" uid="uid://phl4klxt2yja" path="res://scenes/decoration/web/spider_web_quarter.tscn" id="8_xd12u"]
+[ext_resource type="PackedScene" uid="uid://c5awtyrau1lon" path="res://scenes/decoration/chain/chain_u.tscn" id="9_ae306"]
+
+[node name="Level_34" unique_id=575594771 instance=ExtResource("1_1s4mr")]
+
+[node name="SpawnMarker" parent="." index="1" unique_id=630440161]
+position = Vector2(1824, 928)
+
+[node name="TileMapLayer_2" parent="." index="2" unique_id=1834929103]
+tile_map_data = PackedByteArray("AAAAAAAABQAAAAAAAAABAAAABQAAAAAAAAACAAAABQAAAAAAAAADAAAABQAAAAAAAAAEAAAABQACAAAAAAAFAAAABQACAAAAAAAGAAAABQACAAAAAAAHAAAABQACAAAAAAAIAAAABQACAAAAAAAJAAAABQACAAAAAAAKAAAABQACAAAAAAALAAAABQACAAAAAAAMAAAABQACAAAAAAANAAAABQACAAAAAAAOAAAABQACAAAAAAAPAAAABQACAAAAAAAQAAAABQACAAAAAAARAAAABQACAAAAAAASAAAABQACAAAAAAATAAAABQACAAAAAAAUAAAABQACAAAAAAAVAAAABQAAAAAAAAAWAAAABQAAAAAAAAAXAAAABQAAAAAAAAAYAAAABQAAAAAAAAAZAAAABQAAAAAAAAAaAAAABQAAAAAAAAAbAAAABQAAAAAAAAAcAAAABQAAAAAAAAAdAAAABQAAAAAAAAAeAAAABQAAAAAAAAABABMABQAAAAAAAAACABMABQAAAAAAAAADABMABQAAAAAAAAAEABMABQAAAAAAAAAFABMABQAAAAAAAAAGABMABQAAAAAAAAAHABMABQAAAAAAAAAIABMABQAAAAAAAAAJABMABQAAAAAAAAAKABMABQAAAAAAAAALABMABQAAAAAAAAAMABMABQAAAAAAAAANABMABQAAAAAAAAAOABMABQAAAAAAAAAPABMABQAAAAAAAAAQABMABQAAAAAAAAARABMABQAAAAAAAAASABMABQAAAAAAAAATABMABQAAAAAAAAAUABMABQAAAAAAAAAVABMABQAAAAAAAAAWABMABQAAAAAAAAAXABMABQAAAAAAAAAYABMABQAAAAAAAAAZABMABQAAAAAAAAAaABMABQAAAAAAAAAbABMABQAAAAAAAAAcABMABQAAAAAAAAAdABMABQAAAAAAAAAeABMABQAAAAAAAAAeABIABQAAAAAAAAAeABEABQACAAIAAAAeAAoABQAAAAAAAAAeAAkABQAAAAAAAAAeAAUABQAAAAAAAAAeAAQABQAAAAAAAAAeAAMABQAAAAAAAAAeAAIABQAAAAAAAAAeAAEABQAAAAAAAAAAAAEABQAAAAAAAAAAAAIABQAAAAAAAAAAAAMABQAAAAAAAAAAAAQABQAAAAAAAAAAAAUABQAAAAAAAAAAAAYABQAAAAAAAAAAAAcABQAAAAAAAAAAABAABgAEAAIAAAAAABEABgAEAAIAAAAAABIABgAGAAIAAAAAABMABQAAAAAAAAAAAAgABQAAAAAAAAAAAAkABgAGAAAAAAAAAAoABgAEAAIAAAAAAAsABgAEAAIAAAAAAAwABgAEAAIAAAAAAA0ABgAEAAIAAAAAAA4ABgAEAAIAAAAAAA8ABgAEAAIAAAAeAAsABQAAAAAAAAAeAAwABQAAAAAAAAAeAA0ABQACAAIAAAAeAA4ABQACAAIAAAAeAA8ABQACAAIAAAAeABAABQACAAIAAAAaABAABQAGAAAAAAAaABEABQAGAAAAAAAaABIABQAGAAAAAAAbABAABQAEAAAAAAAbABEABQAEAAAAAAAbABIABQAGAAAAAAAcABAABQACAAIAAAAcABEABQACAAIAAAAcABIABQAGAAAAAAAdABAABQAGAAAAAAAdABEABQACAAIAAAAdABIABQAGAAAAAAAZAAkABQAGAAAAAAAaAAkABQAEAAAAAAAbAAkABQAEAAAAAAAcAAkABQAGAAAAAAAdAAkABQAGAAAAAAAKAAwABgAEAAIAAAAKAA0ABgAEAAIAAAAKAA4ABgAEAAIAAAAKAA8ABgAEAAIAAAAKABAABgAEAAIAAAAKAAsABgAGAAAAAAAKABEABgAGAAIAAAAKABIABQAEAAAAAAA=")
+
+[node name="Collectable" parent="Collectables" parent_id_path=PackedInt32Array(1785709842) index="0" unique_id=2006787885]
+position = Vector2(1675, 220)
+
+[node name="Collectable2" parent="Collectables" parent_id_path=PackedInt32Array(1785709842) index="1" unique_id=1935967838 instance=ExtResource("2_8uws7")]
+position = Vector2(800, 992)
+
+[node name="Collectable3" parent="Collectables" parent_id_path=PackedInt32Array(1785709842) index="2" unique_id=502687078 instance=ExtResource("2_8uws7")]
+position = Vector2(160, 1056)
+
+[node name="Dissapearing_platform" parent="Platforms" parent_id_path=PackedInt32Array(1986093315) index="0" unique_id=1201871484 instance=ExtResource("2_d2m4j")]
+position = Vector2(1312, 992.00006)
+
+[node name="Dissapearing_platform2" parent="Platforms" parent_id_path=PackedInt32Array(1986093315) index="1" unique_id=1664455989 instance=ExtResource("2_d2m4j")]
+position = Vector2(416, 416)
+
+[node name="RotationAnchorClock" parent="Platforms" parent_id_path=PackedInt32Array(1986093315) index="2" unique_id=2068553683 instance=ExtResource("3_ibho7")]
+position = Vector2(1056, 736)
+rotation_deg = 180.0
+rotation_timeout = 1.0
+rotation_duration = 0.35
+
+[node name="Small_platform" parent="Platforms/RotationAnchorClock" index="4" unique_id=1620481334 instance=ExtResource("4_8uws7")]
+
+[node name="Spikes" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="0" unique_id=344753760 instance=ExtResource("5_xd12u")]
+position = Vector2(1632, 1184)
+
+[node name="Spikes2" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="1" unique_id=1625572594 instance=ExtResource("5_xd12u")]
+position = Vector2(1504, 1184)
+
+[node name="Spikes11" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="2" unique_id=513635822 instance=ExtResource("5_xd12u")]
+position = Vector2(992, 1184)
+
+[node name="Spikes12" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="3" unique_id=1086281958 instance=ExtResource("5_xd12u")]
+position = Vector2(928, 1184)
+
+[node name="Spikes13" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="4" unique_id=1272123618 instance=ExtResource("5_xd12u")]
+position = Vector2(864, 1184)
+
+[node name="Spikes14" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="5" unique_id=1409260882 instance=ExtResource("5_xd12u")]
+position = Vector2(800, 1184)
+
+[node name="Spikes15" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="6" unique_id=384189809 instance=ExtResource("5_xd12u")]
+position = Vector2(736, 1184)
+
+[node name="Spikes16" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="7" unique_id=1761814826 instance=ExtResource("5_xd12u")]
+position = Vector2(864, 1184)
+
+[node name="Spikes17" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="8" unique_id=1961780507 instance=ExtResource("5_xd12u")]
+position = Vector2(352, 1184)
+
+[node name="Spikes18" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="9" unique_id=634901121 instance=ExtResource("5_xd12u")]
+position = Vector2(288, 1184)
+
+[node name="Spikes22" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="10" unique_id=590396392 instance=ExtResource("5_xd12u")]
+position = Vector2(416, 1184)
+
+[node name="Spikes23" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="11" unique_id=1333475266 instance=ExtResource("5_xd12u")]
+position = Vector2(480, 1184)
+
+[node name="Spikes24" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="12" unique_id=176100343 instance=ExtResource("5_xd12u")]
+position = Vector2(544, 1184)
+
+[node name="Spikes25" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="13" unique_id=180728729 instance=ExtResource("5_xd12u")]
+position = Vector2(608, 1184)
+
+[node name="Spikes19" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="14" unique_id=1818816477 instance=ExtResource("5_xd12u")]
+position = Vector2(224, 1184)
+
+[node name="Spikes20" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="15" unique_id=860035678 instance=ExtResource("5_xd12u")]
+position = Vector2(160, 1184)
+
+[node name="Spikes21" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="16" unique_id=1863478918 instance=ExtResource("5_xd12u")]
+position = Vector2(96, 1184)
+
+[node name="Spikes3" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="17" unique_id=1031878318 instance=ExtResource("5_xd12u")]
+position = Vector2(1568, 1184)
+
+[node name="Spikes4" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="18" unique_id=115277445 instance=ExtResource("5_xd12u")]
+position = Vector2(1440, 1184)
+
+[node name="Spikes5" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="19" unique_id=452253755 instance=ExtResource("5_xd12u")]
+position = Vector2(1376, 1184)
+
+[node name="Spikes6" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="20" unique_id=1599946133 instance=ExtResource("5_xd12u")]
+position = Vector2(1312, 1184)
+
+[node name="Spikes7" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="21" unique_id=561020934 instance=ExtResource("5_xd12u")]
+position = Vector2(1248, 1184)
+
+[node name="Spikes8" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="22" unique_id=157937546 instance=ExtResource("5_xd12u")]
+position = Vector2(1184, 1184)
+
+[node name="Spikes9" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="23" unique_id=594932673 instance=ExtResource("5_xd12u")]
+position = Vector2(1120, 1184)
+
+[node name="Spikes10" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="24" unique_id=1517567392 instance=ExtResource("5_xd12u")]
+position = Vector2(1056, 1184)
+
+[node name="Pendent" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="25" unique_id=302682541 instance=ExtResource("6_ibho7")]
+z_index = 6
+position = Vector2(1665, 68)
+
+[node name="ExitPlatform" parent="." index="9" unique_id=1776802071]
+position = Vector2(1952, 544)
+
+[node name="SpiderWeb_Quarter" parent="Deco" parent_id_path=PackedInt32Array(1046691773) index="0" unique_id=1513705380 instance=ExtResource("8_xd12u")]
+position = Vector2(96, 96)
+rotation = -1.5707964
+
+[node name="SpiderWeb_Quarter2" parent="Deco" parent_id_path=PackedInt32Array(1046691773) index="1" unique_id=980983190 instance=ExtResource("8_xd12u")]
+position = Vector2(608, 1120.0001)
+rotation = -4.4505897
+
+[node name="ChainU" parent="Deco" parent_id_path=PackedInt32Array(1046691773) index="2" unique_id=1653464195 instance=ExtResource("9_ae306")]
+position = Vector2(672, 160)
+
+[node name="ChainU2" parent="Deco" parent_id_path=PackedInt32Array(1046691773) index="3" unique_id=2092906473 instance=ExtResource("9_ae306")]
+position = Vector2(800, 160)
+
+[node name="ChainU3" parent="Deco" parent_id_path=PackedInt32Array(1046691773) index="4" unique_id=563422452 instance=ExtResource("9_ae306")]
+position = Vector2(928, 160)

@@ -51,6 +51,10 @@ signal player_touched_ground(sound: String)
 signal collectables_changed
 ## Emitted when a key is collected
 signal key_collected
+## Emitted when the dash ability collectable is picked up
+signal dash_collected
+## Emitted when the double-jump ability collectable is picked up
+signal double_jump_collected
 
 # ========== PLATFORM/EXIT SIGNALS ==========
 ## Emitted when exit platform finishes transition

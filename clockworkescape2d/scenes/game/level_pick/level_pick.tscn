@@ -155,6 +155,70 @@ level_id = 23
 position = Vector2(7365, 394)
 level_id = 24
 
+[node name="LevelNode25" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(7980, 420)
+level_id = 25
+
+[node name="LevelNode26" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(8214, 392)
+level_id = 26
+
+[node name="LevelNode27" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(8432, 480)
+level_id = 27
+
+[node name="LevelNode28" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(8645, 394)
+level_id = 28
+
+[node name="LevelNode29" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(9260, 420)
+level_id = 29
+
+[node name="LevelNode30" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(9494, 392)
+level_id = 30
+
+[node name="LevelNode31" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(9712, 480)
+level_id = 31
+
+[node name="LevelNode32" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(9925, 394)
+level_id = 32
+
+[node name="LevelNode33" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(10540, 420)
+level_id = 33
+
+[node name="LevelNode34" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(10774, 392)
+level_id = 34
+
+[node name="LevelNode35" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(10992, 480)
+level_id = 35
+
+[node name="LevelNode36" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(11205, 394)
+level_id = 36
+
+[node name="LevelNode37" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(11820, 420)
+level_id = 37
+
+[node name="LevelNode38" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(12054, 392)
+level_id = 38
+
+[node name="LevelNode39" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(12272, 480)
+level_id = 39
+
+[node name="LevelNode40" parent="Levels" instance=ExtResource("3_tnps1")]
+position = Vector2(12485, 394)
+level_id = 40
+
 [node name="NavigationLayer" type="CanvasLayer" parent="." unique_id=735174110]
 
 [node name="HBoxContainer" type="HBoxContainer" parent="NavigationLayer" unique_id=503636686]

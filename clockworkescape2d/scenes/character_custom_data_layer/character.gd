@@ -110,8 +110,11 @@ func apply_abilities() -> void:
 	else:
 		max_jump_count = 1
 
-func _on_ability_unlocked(_ability: String) -> void:
+func _on_ability_unlocked(ability: String) -> void:
+	var previous_max_jump_count : int = max_jump_count
 	apply_abilities()
+	if ability == GameSaveManager.ABILITY_DOUBLE_JUMP and max_jump_count > previous_max_jump_count:
+		jump_count = maxi(jump_count, 0) + max_jump_count - previous_max_jump_count
 
 func _ready() -> void:
 	is_movable = true

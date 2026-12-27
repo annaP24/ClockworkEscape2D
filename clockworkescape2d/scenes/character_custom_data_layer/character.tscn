@@ -206,13 +206,13 @@ z_index = -2
 collision_layer = 25
 collision_mask = 29
 script = ExtResource("1_w8owe")
-debug_unlock_all_abilities = true
 jump_buffer_timeout = 0.1
 idle_fall_coyote_timeout = 0.4
 wall_coyote_timeout = 0.5
 gravity_coef = 3.0
 move_acc = 35.0
 move_dec = 50.0
+dash_enabled = false
 
 [node name="FSM" type="Node2D" parent="." unique_id=597225552 node_paths=PackedStringArray("initial_state")]
 script = ExtResource("2_cq04i")

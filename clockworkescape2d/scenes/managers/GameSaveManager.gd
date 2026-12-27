@@ -19,7 +19,7 @@ const ABILITIES_TAG = "abilities"
 const ABILITY_DASH = "dash"
 const ABILITY_DOUBLE_JUMP = "double_jump"
 const NR_OF_LEVLES_TAG = "nr_of_levels"
-const MAX_NUM_OF_LEVELS = 24
+const MAX_NUM_OF_LEVELS = 40
 const TOTAL_COLLECTABLES = MAX_NUM_OF_LEVELS * 3
 
 var max_level_reached : int = 0 # Number of finished levels
@@ -65,6 +65,8 @@ func _on_joypad_connection_changed(_device: int, connected: bool):
 func _ready() -> void:
 	set_level_paths()
 	_check_input_controller()
+	EventBus.dash_collected.connect(_on_dash_collected)
+	EventBus.double_jump_collected.connect(_on_double_jump_collected)
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("mute"):
@@ -173,11 +175,22 @@ func has_ability(ability : String) -> bool:
 
 func unlock_ability(ability : String) -> void:
 	var cfg = ConfigFile.new()
-	if cfg.load(current_progress_path) != OK:
+	var error : Error = cfg.load(current_progress_path)
+	if error != OK:
+		push_error("Failed to load save slot for ability %s. Error: %d" % [ability, error])
 		return
 	cfg.set_value(ABILITIES_TAG, ability, true)
-	cfg.save(current_progress_path)
+	error = cfg.save(current_progress_path)
+	if error != OK:
+		push_error("Failed to save ability %s. Error: %d" % [ability, error])
+		return
 	EventBus.ability_unlocked.emit(ability)
+
+func _on_dash_collected() -> void:
+	unlock_ability(ABILITY_DASH)
+
+func _on_double_jump_collected() -> void:
+	unlock_ability(ABILITY_DOUBLE_JUMP)
 
 func delete_configuration(slot : int):
 	var path_name = _get_file_name(slot)
@@ -241,7 +254,8 @@ func set_level_paths():
 		if cfg.load(LEVELS_PATH) == OK:
 			nr_of_levels = cfg.get_value(NR_OF_LEVLES_TAG, "max")
 			for i in range(1, nr_of_levels + 1):
-				all_level_paths.append(levels_path + cfg.get_value("level_order", str(i)))
+				var level_scene : String = cfg.get_value("level_order", str(i))
+				all_level_paths.append(levels_path + level_scene if not level_scene.is_empty() else "")
 
 func get_next_level_path() -> String:
 	current_level += 1
