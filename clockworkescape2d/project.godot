@@ -39,6 +39,7 @@ CutSceneManager="*uid://c4gax5xnw661k"
 
 window/size/viewport_width=1280
 window/size/viewport_height=830
+window/size/mode.editor_hint=2
 window/stretch/mode="canvas_items"
 
 [editor_plugins]

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ck54gsramip0j"]
 
 [ext_resource type="Script" uid="uid://mgqfbhedfgd2" path="res://scenes/platforms/rotate_anchor/rotation_anchor_constant.gd" id="1_13nlb"]
-[ext_resource type="Texture2D" uid="uid://dyiu6wj51hbw" path="res://scenes/platforms/rotate_anchor/assets/rotating_bolt.png" id="2_mcl3s"]
+[ext_resource type="Texture2D" path="res://scenes/platforms/rotate_anchor/assets/rotating_bolt_warm_brass.png" id="2_mcl3s"]
 
 [node name="RotationAnhor" type="Node2D" unique_id=2068553683]
 top_level = true

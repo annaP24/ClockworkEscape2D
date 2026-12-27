@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bjww3w1a45857"]
 
-[ext_resource type="Texture2D" uid="uid://c2l64qknmok83" path="res://scenes/platforms/small_platform/assets/small_platform.png" id="1_hmowh"]
+[ext_resource type="Texture2D" path="res://scenes/platforms/small_platform/assets/small_platform_warm_brass.png" id="1_hmowh"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tv4dh"]
 size = Vector2(128, 32)

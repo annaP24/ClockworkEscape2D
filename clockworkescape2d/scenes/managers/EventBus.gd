@@ -17,7 +17,7 @@ signal menu_show_settings
 signal menu_show_game_slots
 
 # ========== SETTINGS SIGNALS ==========
-## Emitted when brightness slider changes (0.0-1.0)
+## Emitted when brightness changes (0.5 to 1.5, neutral at 1.0)
 signal settings_brightness_changed(value: float)
 
 # ========== WORLD/UI STATE SIGNALS ==========

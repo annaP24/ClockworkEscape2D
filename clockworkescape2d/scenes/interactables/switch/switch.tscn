@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dlw5hya6y6fxl"]
 
 [ext_resource type="Script" uid="uid://b34ecwj7sgp6j" path="res://scenes/interactables/switch/switch.gd" id="1_j1cy3"]
-[ext_resource type="Texture2D" uid="uid://b07ojbslkhup2" path="res://scenes/interactables/switch/assets/Switch_brass_64x64.png" id="2_70f4f"]
-[ext_resource type="Texture2D" uid="uid://bkmbfyvbksob3" path="res://scenes/interactables/switch/assets/switch_stand2.png" id="3_70f4f"]
+[ext_resource type="Texture2D" path="res://scenes/interactables/switch/assets/Switch_brass_64x64_warm_brass.png" id="2_70f4f"]
+[ext_resource type="Texture2D" path="res://scenes/interactables/switch/assets/switch_stand2_warm_brass_pin.png" id="3_70f4f"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_2o0j4"]
 radius = 27.018513

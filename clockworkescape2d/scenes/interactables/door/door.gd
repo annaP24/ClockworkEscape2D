@@ -10,6 +10,7 @@ const PLAYER_COLLISION_LAYER: int = 1 << 4
 @onready var sprites: StaticBody2D = $Sprites
 @onready var door_collision: CollisionShape2D = $Sprites/CollisionShape2D2
 @onready var move_delay_timer: Timer = $MoveDelayTimer
+@onready var pin_light: ShaderMaterial = $Sprites/Sprite2D.material
 @onready var sparks: GPUParticles2D = $Sparks
 @export_enum("Vertical", "Horizontal") var movement_direction: String = "Vertical"
 @export_storage var move_vertical: bool = false
@@ -35,15 +36,16 @@ func _ready() -> void:
 	current_target = init_position
 	sweep_query.shape = sweep_shape
 	sweep_query.collision_mask = PLAYER_COLLISION_LAYER
-	if not switch_1.is_active.is_connected(_on_switch_is_active.bind(switch_1)):
-		switch_1.is_active.connect(_on_switch_is_active.bind(switch_1))
-	if not switch_1.is_not_active.is_connected(_on_switch_is_not_active):
-		switch_1.is_not_active.connect(_on_switch_is_not_active)
-	if switch_2 and switch_2 != switch_1:
-		if not switch_2.is_active.is_connected(_on_switch_is_active.bind(switch_2)):
-			switch_2.is_active.connect(_on_switch_is_active.bind(switch_2))
-		if not switch_2.is_not_active.is_connected(_on_switch_is_not_active):
-			switch_2.is_not_active.connect(_on_switch_is_not_active)
+	# A gate owns its light so unrelated doors stay dark.
+	for wheel: Switch in [switch_1, switch_2]:
+		if not is_instance_valid(wheel):
+			continue
+		var activate := _on_switch_is_active.bind(wheel)
+		if wheel.is_active.is_connected(activate):
+			continue
+		wheel.get_node("Sprite2D2").material = pin_light
+		wheel.is_active.connect(activate)
+		wheel.is_not_active.connect(_on_switch_is_not_active)
 
 func _physics_process(delta: float) -> void:
 	_update_approach_side()
@@ -57,6 +59,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_switch_is_active(activated_switch: Switch):
+	pin_light.set_shader_parameter("active", 1.0)
 	tracked_player = activated_switch.player
 	tracked_player_shape = tracked_player.get_node("CollisionShape2D") as CollisionShape2D if is_instance_valid(tracked_player) else null
 	approach_side = 0.0
@@ -107,6 +110,9 @@ func _player_clearance(player_shape: CollisionShape2D) -> float:
 		+ circle.radius * maxf(player_shape.global_transform.x.length(), player_shape.global_transform.y.length())
 
 func _on_switch_is_not_active():
+	var driven := (is_instance_valid(switch_1) and switch_1.is_active_emitted) \
+		or (is_instance_valid(switch_2) and switch_2.is_active_emitted)
+	pin_light.set_shader_parameter("active", 1.0 if driven else 0.0)
 	move_delay_timer.start()
 	sparks.emitting = false
 

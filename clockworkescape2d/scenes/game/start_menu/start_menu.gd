@@ -10,3 +10,13 @@ func _ready() -> void:
 	else:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	start_button.grab_focus()
+
+
+func _draw() -> void:
+	VisualsManager.draw_title_wings(self, 427, 174)
+
+
+func _process(delta: float) -> void:
+	$Crown/Player.rotate(0.22 * delta)
+	$Crown/LeftGear.rotate(-0.43 * delta)
+	$Crown/RightGear.rotate(-0.43 * delta)

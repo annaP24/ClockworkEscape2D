@@ -1,8 +1,28 @@
 [gd_scene format=3 uid="uid://o7ga5atf5uvp"]
 
 [ext_resource type="Script" uid="uid://ci3yddbely8hq" path="res://scenes/interactables/door/door.gd" id="1_57sya"]
-[ext_resource type="Texture2D" uid="uid://3a4j5rq6yehd" path="res://scenes/interactables/door/assets/gate.png" id="2_vg5pl"]
+[ext_resource type="Texture2D" path="res://scenes/interactables/door/assets/gate_warm_brass_pin.png" id="2_vg5pl"]
 [ext_resource type="PackedScene" uid="uid://c35feoy2jbarb" path="res://scenes/character_custom_data_layer/sparks.tscn" id="5_tcsf3"]
+
+[sub_resource type="Shader" id="Shader_pin"]
+code = "shader_type canvas_item;
+
+uniform float active : hint_range(0.0, 1.0) = 0.0;
+
+// The gate and hub place their brass inserts at different positions in the texture.
+void fragment() {
+    bool gate = TEXTURE_PIXEL_SIZE.x > 0.01;
+    vec2 center = gate ? vec2(32.0, 64.0) : vec2(68.0, 35.5);
+    float d = distance(UV / TEXTURE_PIXEL_SIZE, center) / (gate ? 10.0 : 30.5);
+    float core = 1.0 - smoothstep(0.26, 0.55, d);
+    float halo = 1.0 - smoothstep(0.0, 1.15, d);
+    COLOR.rgb += active * (core * vec3(0.85, 0.71, 0.34) + halo * vec3(0.37, 0.17, 0.035));
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pin"]
+resource_local_to_scene = true
+shader = SubResource("Shader_pin")
+shader_parameter/active = 0.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_70ylm"]
 size = Vector2(26, 128)
@@ -41,6 +61,7 @@ metadata/_edit_horizontal_guides_ = [192.0, 129.0]
 
 [node name="Sprite2D" type="Sprite2D" parent="Sprites" unique_id=969249298]
 position = Vector2(0, 32)
+material = SubResource("ShaderMaterial_pin")
 texture = ExtResource("2_vg5pl")
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Sprites" unique_id=1608320928]

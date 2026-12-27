@@ -1,8 +1,24 @@
 [gd_scene format=3 uid="uid://drcww5ckdke3c"]
 
-[ext_resource type="Texture2D" uid="uid://b44fa4orjusy6" path="res://scenes/interactables/exit/assets/exit_platform.png" id="1_iysvq"]
+[ext_resource type="Texture2D" path="res://scenes/interactables/exit/assets/exit_lift_warm_brass.png" id="1_iysvq"]
 [ext_resource type="Script" uid="uid://ds802ke88bmou" path="res://scenes/interactables/exit/exit_platform.gd" id="1_rqmy3"]
-[ext_resource type="Texture2D" uid="uid://c8n02wkrratso" path="res://scenes/interactables/exit/assets/exit_arrow.png" id="2_rqmy3"]
+[ext_resource type="Texture2D" path="res://scenes/interactables/exit/assets/exit_up_warm_brass.png" id="2_rqmy3"]
+
+[sub_resource type="Shader" id="Shader_up"]
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+// A vertical wash of light travels up the enamel without flashing the rim.
+void fragment() {
+    float face = smoothstep(0.61, 0.91, COLOR.b);
+    float crest = fract(TIME / 2.4) * 1.4 - 0.20;
+    float height = 1.0 - (UV.y * 128.0 - 22.0) / 66.0;
+    float wave = 1.0 - smoothstep(0.0, 0.38, abs(height - crest));
+    COLOR.rgb *= mix(vec3(1.0), mix(vec3(1.0, 0.85, 0.54), vec3(1.0, 1.0, 0.97), wave), face);
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_up"]
+shader = SubResource("Shader_up")
 
 [sub_resource type="Gradient" id="Gradient_cq04i"]
 colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 0)
@@ -39,13 +55,14 @@ one_way_collision_margin = 22.9
 
 [node name="SpriteArrow" type="Sprite2D" parent="." unique_id=686190412]
 z_index = 7
+material = SubResource("ShaderMaterial_up")
 position = Vector2(0, -36.105995)
 texture = ExtResource("2_rqmy3")
 
 [node name="PointLight2D" type="PointLight2D" parent="SpriteArrow" unique_id=1834247295]
-position = Vector2(3, -15)
-color = Color(0.43423486, 0.37323186, 0.37323186, 1)
-energy = 1.5
+position = Vector2(0, -6)
+color = Color(1, 0.80, 0.44, 1)
+energy = 0.54
 shadow_enabled = true
 shadow_color = Color(0.8117647, 0.49803922, 0, 0.49803922)
 shadow_filter = 2

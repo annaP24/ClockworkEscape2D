@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c2rmycd6yq3gc"]
 
 [ext_resource type="Script" uid="uid://bbeofe3v1vaxv" path="res://scenes/obstacles/projectiles/projectile_shooter/projectile_shooter.gd" id="1_en5jw"]
-[ext_resource type="Texture2D" uid="uid://cgxvn5xf0ddst" path="res://scenes/obstacles/projectiles/projectile_shooter/assets/star_thrower.png" id="2_nvjdi"]
+[ext_resource type="Texture2D" path="res://scenes/obstacles/projectiles/projectile_shooter/assets/star_thrower_warm_brass.png" id="2_nvjdi"]
 
 [node name="ArrowShooter" type="Node2D" unique_id=1146086650]
 script = ExtResource("1_en5jw")

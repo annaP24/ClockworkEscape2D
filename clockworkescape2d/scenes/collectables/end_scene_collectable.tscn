@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dk222uxp2jq1b"]
 
 [ext_resource type="Script" uid="uid://dew4khwg55sx7" path="res://scenes/collectables/end_scene_collectable.gd" id="1_xaanj"]
-[ext_resource type="Texture2D" uid="uid://c2bj58xwfafaw" path="res://scenes/collectables/assets/collectable_new.png" id="2_xaanj"]
+[ext_resource type="Texture2D" path="res://scenes/collectables/assets/collectable_new_warm_brass.png" id="2_xaanj"]
 
 [node name="EndSceneCollectable" type="Node2D" unique_id=1392974061]
 script = ExtResource("1_xaanj")

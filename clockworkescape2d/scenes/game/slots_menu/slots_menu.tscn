@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://bpn4peqxsttql" path="res://scenes/game/slots_menu/assets/slot_long.png" id="5_k0ilx"]
 [ext_resource type="Texture2D" uid="uid://dxh1irkebb35b" path="res://scenes/game/slots_menu/assets/slot_hower_long.png" id="6_m3yyo"]
 [ext_resource type="PackedScene" uid="uid://wbacg0o50cds" path="res://scenes/game/slots_menu/stats.tscn" id="7_s1yne"]
-[ext_resource type="Texture2D" uid="uid://dxxdisa8ojqwv" path="res://assets/tilemap/frame.png" id="10_4yll1"]
+[ext_resource type="Texture2D" path="res://assets/tilemap/frame_warm_brass.png" id="10_4yll1"]
 
 [sub_resource type="Theme" id="Theme_p1n1k"]
 

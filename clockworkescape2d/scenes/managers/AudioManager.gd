@@ -76,7 +76,9 @@ func play_music(track_name: String, fade_duration: float = 1.0) -> void:
 func set_bus_volume(bus_name: String, linear_volume: float) -> void:
 	var bus_index = AudioServer.get_bus_index(bus_name)
 	# Convert 0.0-1.0 slider value to Decibels
-	var db = linear_to_db(linear_volume)
+	if bus_name == "Music" or bus_name == "SFX":
+		AudioServer.set_bus_mute(bus_index, is_zero_approx(linear_volume))
+	var db = linear_to_db(maxf(linear_volume, 0.0001))
 	AudioServer.set_bus_volume_db(bus_index, db)
 	if linear_volume != 0.0:
 		if bus_name == "SFX":
@@ -86,12 +88,6 @@ func set_bus_volume(bus_name: String, linear_volume: float) -> void:
 		elif bus_name == "Master":
 			master_volume = db
 
-func mute_all_sound(is_muted : bool):
-	if is_muted:
-		set_bus_volume("SFX", 0.0)
-		set_bus_volume("Music", 0.0)
-		set_bus_volume("Master", 0.0)
-	else:
-		set_bus_volume("SFX", sfx_volume)
-		set_bus_volume("Music", music_volume)
-		set_bus_volume("Master", master_volume)
+func mute_all_sound(is_muted: bool) -> void:
+	# Keep slider levels intact when toggling the master mute.
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), is_muted)

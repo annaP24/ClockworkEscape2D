@@ -36,7 +36,6 @@ func _ready() -> void:
 			_focus_level(level)
 			break
 	_update_page_buttons()
-	_apply_page()
 	if GameSaveManager.is_joypad_connected:
 		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 	else:
@@ -84,6 +83,7 @@ func _change_page(offset: int) -> void:
 	if current_page == previous_page:
 		return
 	_apply_page()
+	_focus_edge_level(direction)
 	_animate_page_transition(direction)
 	_update_page_buttons()
 
@@ -118,6 +118,7 @@ func _animate_page_transition(direction: int) -> void:
 		)
 
 func _apply_page() -> void:
+	queue_redraw()
 	var max_level_unlocked: int = min(
 		GameSaveManager.load_progress() + 1,
 		min(GameSaveManager.MAX_NUM_OF_LEVELS, GameSaveManager.all_level_paths.size())
@@ -136,18 +137,16 @@ func _apply_page() -> void:
 		)
 		level.visible = is_in_page
 		if !is_in_page:
-			level.set_highlight(false)
+			if level.is_selected:
+				level.set_highlight(false)
 			if current_focused_level == level:
 				current_focused_level = null
 			level.is_unlocked = false
 			continue
-		level.update_id(actual_level_id)
 		level.parent = self
 		level.is_unlocked = actual_level_id <= max_level_unlocked and not GameSaveManager.all_level_paths[actual_level_id - 1].is_empty()
-		if level.is_unlocked:
-			level.set_sprite_state(level.ButtonState.IDLE)
-		else:
-			level.set_sprite_state(level.ButtonState.DISABLED)
+		level.update_id(actual_level_id)
+		level.set_highlight(level == current_focused_level)
 		if !level.level_selected.is_connected(_on_level_selected):
 			level.level_selected.connect(_on_level_selected)
 
@@ -210,9 +209,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _focus_level(level: Node) -> void:
-	if !level.is_unlocked:
+	if !level.is_unlocked or level == current_focused_level:
 		return
+	if current_focused_level:
+		current_focused_level.set_highlight(false)
 	current_focused_level = level
+	level.set_highlight(true)
 
 func _navigate_horizontal(direction: int) -> void:
 	if is_transitioning:
@@ -223,6 +225,9 @@ func _navigate_horizontal(direction: int) -> void:
 	var index = visible_levels.find(current_focused_level)
 	if index == -1:
 		_focus_edge_level(direction)
+		# A page of locked gears must still allow navigation back.
+		if current_focused_level == null:
+			_change_page(direction)
 		return
 	var next_index = index + direction
 	if next_index >= 0 and next_index < visible_levels.size():
@@ -232,7 +237,6 @@ func _navigate_horizontal(direction: int) -> void:
 	else:
 		# At edge, change page directly
 		_change_page(direction)
-		_focus_edge_level(direction)
 
 func _focus_edge_level(direction: int) -> void:
 	var visible_levels := _get_visible_levels()
@@ -274,3 +278,35 @@ func hide_level_buttons(is_hidden: bool)-> void:
 	if is_instance_valid(right_button):
 		right_button.visible = not is_hidden
 		right_button.disabled = is_hidden
+
+# The dial lamps follow the same page index as the arrow buttons.
+func _draw() -> void:
+	var brass := Color("#c28943")
+	var gold := Color("#ffda8d")
+	var shadow := Color("#241406")
+	for direction in [-1, 1]:
+		var origin := Vector2(640 + direction * 205, 112)
+		for index in 3:
+			var start := origin + Vector2(0, (index - 1) * 7)
+			var end := start + Vector2(direction * (122 - index * 28), 0)
+			draw_line(start + Vector2.DOWN * 2, end + Vector2.DOWN * 2, shadow, 2.0)
+			draw_line(start, end, gold if index == 0 else brass, 2.0)
+		var pin := origin - Vector2(direction * 13, 0)
+		draw_circle(pin, 6, shadow, true, -1, true)
+		draw_circle(pin, 4, brass, true, -1, true)
+		draw_circle(pin - Vector2.ONE, 2, gold, true, -1, true)
+
+	var spacing := 29.0
+	var left := Vector2(640 - (TOTAL_PAGES - 1) * spacing / 2.0, 661)
+	var right := left + Vector2((TOTAL_PAGES - 1) * spacing, 0)
+	draw_line(left, right, shadow, 5)
+	draw_line(left, right, Color("#896033"), 1.5)
+	for page in TOTAL_PAGES:
+		var pos := left + Vector2(page * spacing, 0)
+		var active := page == current_page
+		var radius := 8 if active else 5
+		draw_circle(pos, radius + 2, shadow, true, -1, true)
+		draw_circle(pos, radius, gold if active else brass, true, -1, true)
+		draw_circle(pos, radius - 1.5, Color("#ffac29") if active else Color("#392718"), true, -1, true)
+		if active:
+			draw_circle(pos, 4.5, Color("#fff7bf"), true, -1, true)

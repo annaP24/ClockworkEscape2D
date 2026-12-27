@@ -5,6 +5,9 @@ class_name Switch
 signal is_active
 signal is_not_active
 
+## Wheel speed while the player is moving against the switch.
+@export_range(0.0, 360.0, 1.0, "or_greater", "suffix:°/s") var rotation_speed_deg := 90.0
+
 @onready var switch_sprite: Sprite2D = $Sprite2D
 @onready var switch_sprite_small: Sprite2D = $Sprite2D2
 
@@ -13,32 +16,23 @@ var is_not_active_emitted : bool = true
 
 var player : PlayerFsmCustomDataLayer
 
-func _process(_delta: float) -> void:
-	if player:
-		if player.is_player_moving:
-			if !is_active_emitted:
-				is_active.emit()
-				is_active_emitted = true
-				is_not_active_emitted = false
-		elif !player.is_player_moving and !is_not_active_emitted:
-			is_not_active_emitted = true
-			is_active_emitted = false
+func _process(delta: float) -> void:
+	var moving := is_instance_valid(player) and player.is_player_moving
+	if moving != is_active_emitted:
+		is_active_emitted = moving
+		is_not_active_emitted = !moving
+		if moving:
+			is_active.emit()
+		else:
 			is_not_active.emit()
-		# Switch rotation depending on wall
-		if player.is_player_moving:
-			rotate_switch()
-	else:
-		if !is_not_active_emitted:
-			is_not_active_emitted = true
-			is_active_emitted = false
-			is_not_active.emit()
+	if moving:
+		rotate_switch(delta)
 
-func rotate_switch():
-	if player.global_position.x > global_position.x:
-		#Rotate right
-		switch_sprite.rotate(-25.0)
-	else:
-		switch_sprite.rotate(25.0)
+
+func rotate_switch(delta: float) -> void:
+	# Positive rotation is clockwise in Godot's 2D coordinates.
+	var direction := 1.0 if player.global_position.x > global_position.x else -1.0
+	switch_sprite.rotate(direction * deg_to_rad(rotation_speed_deg) * delta)
 
 
 func _on_detection_area_body_entered(body: Node2D) -> void:

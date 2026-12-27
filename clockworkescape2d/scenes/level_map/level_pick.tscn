@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://cnmpd5bv5jxwc"]
 
 [ext_resource type="Script" uid="uid://clw52i8maxlrq" path="res://scenes/level_map/level_pick.gd" id="1_ftbes"]
-[ext_resource type="Texture2D" uid="uid://dxxdisa8ojqwv" path="res://assets/tilemap/frame.png" id="3_dj0na"]
+[ext_resource type="Texture2D" path="res://assets/tilemap/frame_warm_brass.png" id="3_dj0na"]
 [ext_resource type="PackedScene" uid="uid://cdogeofl1g7no" path="res://scenes/level_map/level_node.tscn" id="3_qghd1"]
 [ext_resource type="PackedScene" uid="uid://dsexqvha4djrl" path="res://scenes/ui/standard_button/standard_button.tscn" id="5_vpdr7"]
 [ext_resource type="Texture2D" uid="uid://b6vn2n10ejw6d" path="res://scenes/level_map/assets/Background_new.png" id="7_025iv"]

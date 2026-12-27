@@ -7,6 +7,7 @@ func enter() -> void:
 	actor.add_child(instance)
 
 func exit() -> void:
+	EventBus.button_pressed.disconnect(_on_button_pressed)
 	instance.queue_free()
 
 func _process(_delta: float) -> void:
@@ -21,5 +22,5 @@ func _on_button_pressed(button : TextureButton) -> void:
 	if button == instance.default_button:
 		instance.set_defaults()
 	elif button == instance.back_button:
-		instance.update_settings()
-		request_change.emit(self, "startmenu")
+		if instance.update_settings():
+			request_change.emit(self, "startmenu")

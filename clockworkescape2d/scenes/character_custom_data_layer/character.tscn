@@ -10,122 +10,10 @@
 [ext_resource type="Script" uid="uid://dnad4vbt44v1e" path="res://scenes/character_custom_data_layer/fsm/wall_contact_state.gd" id="8_320r6"]
 [ext_resource type="Script" uid="uid://bgweh73s66ash" path="res://scenes/character_custom_data_layer/fsm/wall_movable_state.gd" id="9_c2rhr"]
 [ext_resource type="PackedScene" uid="uid://c35feoy2jbarb" path="res://scenes/character_custom_data_layer/sparks.tscn" id="10_3iojc"]
-[ext_resource type="Texture2D" uid="uid://n3s1l2y5peir" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0001.png" id="11_8ynvr"]
 [ext_resource type="Script" uid="uid://b455uq1mwmwcw" path="res://scenes/character_custom_data_layer/die_state.gd" id="11_k0gvg"]
 [ext_resource type="Script" uid="uid://cqnndptyld2jy" path="res://scenes/character_custom_data_layer/fsm/dash_state.gd" id="12_30eo1"]
-[ext_resource type="Texture2D" uid="uid://d3mqh8ph0ycrb" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0002.png" id="12_x1518"]
-[ext_resource type="Texture2D" uid="uid://cw053k1voyw3t" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0003.png" id="13_qy84f"]
-[ext_resource type="Texture2D" uid="uid://pxe2sa5xxtvj" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0004.png" id="14_7de4y"]
-[ext_resource type="Texture2D" uid="uid://b60gecc8l7qnj" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0005.png" id="15_rs1u5"]
-[ext_resource type="Texture2D" uid="uid://cg6t5xlq64s43" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0006.png" id="16_gpq33"]
-[ext_resource type="Texture2D" uid="uid://cgxqyhmh43wm3" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0007.png" id="17_k2dxm"]
-[ext_resource type="Texture2D" uid="uid://d2i0o415f1rsd" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0008.png" id="18_a0s1g"]
-[ext_resource type="Texture2D" uid="uid://dnvaqvj2rxb78" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0009.png" id="19_kmgy7"]
-[ext_resource type="Texture2D" uid="uid://tlisobtj42go" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0010.png" id="20_yvsck"]
-[ext_resource type="Texture2D" uid="uid://de6orhhcomyyv" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0011.png" id="21_tqtut"]
-[ext_resource type="Texture2D" uid="uid://bhsn5wd0xyd4s" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0012.png" id="22_eftan"]
-[ext_resource type="Texture2D" uid="uid://cbq7snbdddmom" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0013.png" id="23_1awx6"]
-[ext_resource type="Texture2D" uid="uid://doost5abstc4m" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0014.png" id="24_nlhj6"]
-[ext_resource type="Texture2D" uid="uid://cawt8odad0fna" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0015.png" id="25_xn6xs"]
-[ext_resource type="Texture2D" uid="uid://dudba3sh3mbby" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0016.png" id="26_b73ci"]
-[ext_resource type="Texture2D" uid="uid://rx1n42eu2g53" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0017.png" id="27_nyeji"]
-[ext_resource type="Texture2D" uid="uid://cmsq167gy1542" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0018.png" id="28_u62p8"]
-[ext_resource type="Texture2D" uid="uid://cs2muwuwfma4i" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0019.png" id="29_47jnp"]
-[ext_resource type="Texture2D" uid="uid://8l0sm37a88yh" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0020.png" id="30_c05bq"]
-[ext_resource type="Texture2D" uid="uid://ciuoyjpe6u48r" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0021.png" id="31_cgb57"]
-[ext_resource type="Texture2D" uid="uid://2kudwxe6q4jl" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0022.png" id="32_65fhl"]
-[ext_resource type="Texture2D" uid="uid://djhux2fi2jd7r" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0023.png" id="33_yk3ff"]
-[ext_resource type="Texture2D" uid="uid://c2erenngxewtm" path="res://scenes/character_custom_data_layer/assets/broken_dark/gear_dead001.png0024.png" id="34_5q6gi"]
-[ext_resource type="Texture2D" uid="uid://bjef8e6se4eik" path="res://scenes/character_custom_data_layer/assets/dark/gear.png" id="35_nhlav"]
 [ext_resource type="Script" uid="uid://7u31tu5877wc" path="res://core/comp_2d_hurtbox.gd" id="36_la0vt"]
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_q52vl"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("11_8ynvr")
-}, {
-"duration": 1.0,
-"texture": ExtResource("12_x1518")
-}, {
-"duration": 1.0,
-"texture": ExtResource("13_qy84f")
-}, {
-"duration": 1.0,
-"texture": ExtResource("14_7de4y")
-}, {
-"duration": 1.0,
-"texture": ExtResource("15_rs1u5")
-}, {
-"duration": 1.0,
-"texture": ExtResource("16_gpq33")
-}, {
-"duration": 1.0,
-"texture": ExtResource("17_k2dxm")
-}, {
-"duration": 1.0,
-"texture": ExtResource("18_a0s1g")
-}, {
-"duration": 1.0,
-"texture": ExtResource("19_kmgy7")
-}, {
-"duration": 1.0,
-"texture": ExtResource("20_yvsck")
-}, {
-"duration": 1.0,
-"texture": ExtResource("21_tqtut")
-}, {
-"duration": 1.0,
-"texture": ExtResource("22_eftan")
-}, {
-"duration": 1.0,
-"texture": ExtResource("23_1awx6")
-}, {
-"duration": 1.0,
-"texture": ExtResource("24_nlhj6")
-}, {
-"duration": 1.0,
-"texture": ExtResource("25_xn6xs")
-}, {
-"duration": 1.0,
-"texture": ExtResource("26_b73ci")
-}, {
-"duration": 1.0,
-"texture": ExtResource("27_nyeji")
-}, {
-"duration": 1.0,
-"texture": ExtResource("28_u62p8")
-}, {
-"duration": 1.0,
-"texture": ExtResource("29_47jnp")
-}, {
-"duration": 1.0,
-"texture": ExtResource("30_c05bq")
-}, {
-"duration": 1.0,
-"texture": ExtResource("31_cgb57")
-}, {
-"duration": 1.0,
-"texture": ExtResource("32_65fhl")
-}, {
-"duration": 1.0,
-"texture": ExtResource("33_yk3ff")
-}, {
-"duration": 1.0,
-"texture": ExtResource("34_5q6gi")
-}],
-"loop": 0,
-"name": &"break",
-"speed": 50.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("35_nhlav")
-}],
-"loop": 0,
-"name": &"full",
-"speed": 5.0
-}]
+[ext_resource type="SpriteFrames" path="res://scenes/character_custom_data_layer/assets/dark/gear_warm_brass.tres" id="wb_player"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_fgi2k"]
 radius = 31.0161
@@ -259,9 +147,10 @@ emitting = false
 position = Vector2(0, 29)
 
 [node name="CharacterAnimated" type="AnimatedSprite2D" parent="SquashMarker" unique_id=1736147788]
+self_modulate = Color(1.08, 1.16, 1.24, 1)
 position = Vector2(0, -29)
-sprite_frames = SubResource("SpriteFrames_q52vl")
-animation = &"break"
+sprite_frames = ExtResource("wb_player")
+animation = &"full"
 autoplay = "full"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=858918230]
@@ -319,16 +208,15 @@ rotation = -1.5707964
 target_position = Vector2(0, -45)
 
 [node name="PointLight2D" type="PointLight2D" parent="." unique_id=1696154025]
-visible = false
 position = Vector2(0, 1)
-color = Color(0.81, 0.4995, 0, 1)
+color = Color(0.14, 0.086, 0.027, 1)
 energy = 1.5
-shadow_enabled = true
+shadow_enabled = false
 shadow_color = Color(0.8117647, 0.49803922, 0, 0.49803922)
 shadow_filter = 2
 shadow_filter_smooth = 33.2
 texture = SubResource("GradientTexture2D_cq04i")
-texture_scale = 3.0
+texture_scale = 2.4
 
 [connection signal="animation_finished" from="SquashMarker/CharacterAnimated" to="." method="_on_character_animated_animation_finished"]
 [connection signal="hurt" from="Comp2dHurtbox" to="." method="_on_comp_2d_hurtbox_hurt"]
