@@ -1,28 +1,21 @@
 extends WorldViewState
 
-var selected_slot
 func enter() -> void:
-	#GameSession.update_mouse_visibility(false)
-	if not EventBus.button_pressed.is_connected(_on_button_pressed):
-		EventBus.button_pressed.connect(_on_button_pressed)
-	instance = scene.instantiate() as SlotsMenu
-	actor.add_child(instance)
+	var menu := scene.instantiate() as SlotsMenu
+	instance = menu
+	menu.back_requested.connect(_on_back_requested)
+	menu.play_requested.connect(_on_play_requested)
+	actor.add_child(menu)
+
 
 func exit() -> void:
 	instance.queue_free()
 
-func _process(_delta: float) -> void:
-	pass
 
-func _physics_process(_delta: float) -> void:
-	pass
+func _on_back_requested() -> void:
+	request_change.emit(self, "StartMenu")
 
-func _on_button_pressed(button : TextureButton) -> void:
-	if not instance:
-		return
-	if button == instance.back_button:
-		request_change.emit(self, "startmenu")
-	elif button == instance.start_button:
-		if instance.selected_slot == 0:
-			return
-		request_change.emit(self, "LevelPickMenu")
+
+func _on_play_requested() -> void:
+	GameSession.current_level_id = -1
+	request_change.emit(self, "LevelPickMenu")

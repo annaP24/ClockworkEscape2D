@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://bhi67pqvvum7s" path="res://scenes/game/tutorial_arrow/tutorial_arrow.gd" id="5_q0iy1"]
 [ext_resource type="Texture2D" uid="uid://ccx5va60y1ig2" path="res://scenes/game/tutorial_arrow/assets/jump.png" id="7_0byn8"]
 [ext_resource type="PackedScene" uid="uid://b6vqf7vxurfts" path="res://scenes/game/tutorial_arrow/tutorial_arrow.tscn" id="8_03loc"]
-[ext_resource type="Texture2D" uid="uid://e7m2gf5hp5pb" path="res://scenes/game/tutorial_arrow/assets/up.png" id="9_qqsl2"]
+[ext_resource type="Texture2D" path="res://scenes/game/tutorial_arrow/assets/up.png" id="9_qqsl2"]
 [ext_resource type="PackedScene" uid="uid://bplsendp5hnvw" path="res://scenes/obstacles/spikes/spikes.tscn" id="spikes_scn"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nu0hy"]

@@ -9,8 +9,8 @@ const PROGRESS_PATH = "res://"
 const LEVELS_PATH = "res://levels.cfg"
 const COLLECTED_IN_LEVEL_TAG = "collected_per_level" # legacy: count per level
 const COLLECTED_MASK_TAG = "collected_mask"
-const MID_SCENE_SEEN_TAG = "mid_scene_seen"
-const END_SCENE_SEEN_TAG = "end_scene_seen"
+const MID_SCENE_SEEN_TAG = "clock_repaired_at_20"
+const END_SCENE_SEEN_TAG = "clock_restored_at_40"
 const MAX_LEVEL_TAG = "max_level"
 const MAX_COLLECTED_TAG = "max_collected"
 const TOTAL_DEATHS_TAG = "deaths"
@@ -20,11 +20,17 @@ const ABILITY_DASH = "dash"
 const ABILITY_DOUBLE_JUMP = "double_jump"
 const NR_OF_LEVLES_TAG = "nr_of_levels"
 const MAX_NUM_OF_LEVELS = 40
+const DOUBLE_JUMP_LEVEL := 16
+const DASH_LEVEL := 31
+const MIDPOINT_LEVEL := 20
 const TOTAL_COLLECTABLES = MAX_NUM_OF_LEVELS * 3
 
+# F6 runs use temporary powers and never write to a campaign slot.
+var practice_abilities: Dictionary = {}
 var max_level_reached : int = 0 # Number of finished levels
 var max_collected : int = 0
-var session_start_time : int = 0
+var _session_started_msec := -1
+var _remaining_msec := 0
 var total_play_time_seconds : int = 0
 var current_save_slot : int = -1
 var current_progress_path : String = ""
@@ -78,6 +84,9 @@ func _process(_delta: float) -> void:
 	_check_input_controller()
 
 func set_current_slot_id(slot_id: int) -> void:
+	if slot_id != current_save_slot:
+		_session_started_msec = -1
+		_remaining_msec = 0
 	if slot_id < 1 or slot_id > 3:
 		current_progress_path = ""
 		current_save_slot = -1
@@ -86,18 +95,18 @@ func set_current_slot_id(slot_id: int) -> void:
 	current_save_slot = slot_id
 
 func load_progress() -> int:
+	if current_progress_path.is_empty():
+		return 0
 	var cf = ConfigFile.new()
 	#Check if file exists
 	if !FileAccess.file_exists(current_progress_path):
 		print("No cfg file found creating one")
 		_create_default_progress(current_progress_path)
-		start_play_session()
 		return max_level_reached
 
 	if cf.load(current_progress_path) == OK:
-		start_play_session()
 		max_level_reached = cf.get_value("progress", MAX_LEVEL_TAG, 0)
-		max_collected = cf.get_value("progress", MAX_COLLECTED_TAG,1)
+		max_collected = cf.get_value("progress", MAX_COLLECTED_TAG, 0)
 		total_play_time_seconds = cf.get_value("progress", TOTAL_TIME_PLAYED_TAG,0.0)
 		max_deaths_for_slot = cf.get_value("progress", TOTAL_DEATHS_TAG,0)
 		return max_level_reached
@@ -119,6 +128,8 @@ func save_progress(new_max_level : int ):
 	max_level_reached = new_max_level
 	
 func get_collected_count_for_level(level_id : int) -> int:
+	if current_progress_path.is_empty():
+		return 0
 	var cfg = ConfigFile.new()
 	if cfg.load(current_progress_path) == OK:
 		return _count_bits(_read_mask(cfg, level_id))
@@ -126,6 +137,8 @@ func get_collected_count_for_level(level_id : int) -> int:
 
 ## Bit i is set when collectable i of the level was collected on a completed run.
 func get_collected_mask(level_id : int) -> int:
+	if current_progress_path.is_empty():
+		return 0
 	var cfg = ConfigFile.new()
 	if cfg.load(current_progress_path) == OK:
 		return _read_mask(cfg, level_id)
@@ -155,6 +168,8 @@ func get_total_collected() -> int:
 	return total
 
 func is_scene_seen(tag : String) -> bool:
+	if current_progress_path.is_empty():
+		return false
 	var cfg = ConfigFile.new()
 	if cfg.load(current_progress_path) != OK:
 		return false
@@ -167,13 +182,23 @@ func mark_scene_seen(tag : String) -> void:
 	cfg.set_value("progress", tag, true)
 	cfg.save(current_progress_path)
 
-func has_ability(ability : String) -> bool:
-	var cfg = ConfigFile.new()
+func has_ability(ability: String) -> bool:
+	if current_progress_path.is_empty():
+		return practice_abilities.has(ability)
+	var cfg := ConfigFile.new()
 	if cfg.load(current_progress_path) != OK:
 		return false
-	return cfg.get_value(ABILITIES_TAG, ability, false)
+	# A save from an earlier build may already be past the pickup room.
+	var completed := int(cfg.get_value("progress", MAX_LEVEL_TAG, 0))
+	var earned := (ability == ABILITY_DOUBLE_JUMP and completed >= DOUBLE_JUMP_LEVEL) \
+			or (ability == ABILITY_DASH and completed >= DASH_LEVEL)
+	return earned or cfg.get_value(ABILITIES_TAG, ability, false)
 
-func unlock_ability(ability : String) -> void:
+func unlock_ability(ability: String) -> void:
+	if current_progress_path.is_empty():
+		practice_abilities[ability] = true
+		EventBus.ability_unlocked.emit(ability)
+		return
 	var cfg = ConfigFile.new()
 	var error : Error = cfg.load(current_progress_path)
 	if error != OK:
@@ -207,6 +232,9 @@ func delete_configuration(slot : int):
 
 func _create_default_progress(filename : String):
 	var cf := ConfigFile.new()
+	max_collected = 0
+	max_deaths_for_slot = 0
+	total_play_time_seconds = 0
 	#------------ MAX/MIN Level reached ------------------
 	cf.set_value("progress", MAX_LEVEL_TAG, 0) # Number of finished levels
 	cf.set_value("progress", MAX_COLLECTED_TAG, 0)
@@ -275,6 +303,8 @@ func get_level_path() -> String:
 		return ""
 
 func update_number_of_deaths():
+	if current_progress_path.is_empty():
+		return
 	max_deaths_for_slot += 1
 	# TODO: do this once when player quits, goes back to main menu
 	_update_number_of_deaths()
@@ -290,40 +320,44 @@ func _update_number_of_deaths():
 	#Write to disk
 	cf.save(current_progress_path)
 
-func _update_play_time():
-	var cf = ConfigFile.new()
-	#Check if file exists
-	if FileAccess.file_exists(current_progress_path):
-		cf.load(current_progress_path)
+# Count only time spent in a campaign level. Menus and practice runs are excluded.
+func start_play_session() -> void:
+	if not current_progress_path.is_empty():
+		_session_started_msec = Time.get_ticks_msec()
 
-	#Update value
-	cf.set_value("progress", TOTAL_TIME_PLAYED_TAG, get_total_play_time())
-	#Write to disk
-	cf.save(current_progress_path)
-
-func start_play_session():
-	# Cast to int immediately to keep everything consistent
-	session_start_time = int(Time.get_unix_time_from_system())
 
 func get_current_session_time() -> int:
-	# If session_start_time is 0, it means we haven't called start_play_session()
-	if session_start_time == 0:
+	if _session_started_msec < 0:
 		return 0
-	return int(Time.get_unix_time_from_system() - session_start_time)
+	return (Time.get_ticks_msec() - _session_started_msec + _remaining_msec) / 1000
+
 
 func get_total_play_time() -> int:
 	return total_play_time_seconds + get_current_session_time()
 
-func save_stats_progress():
-	var cf = ConfigFile.new()
 
-	if FileAccess.file_exists(current_progress_path):
-		cf.load(current_progress_path)
-	#Update value
-	cf.set_value("progress", TOTAL_TIME_PLAYED_TAG, get_total_play_time())
-	cf.set_value("progress", TOTAL_DEATHS_TAG, max_deaths_for_slot)
-	#Write to disk
-	cf.save(current_progress_path)
+func save_stats_progress() -> void:
+	if _session_started_msec < 0 or current_progress_path.is_empty():
+		return
+	# Carry fractional seconds across retries without changing the save format.
+	var elapsed := Time.get_ticks_msec() - _session_started_msec + _remaining_msec
+	_remaining_msec = elapsed % 1000
+	var seconds := elapsed / 1000
+	_session_started_msec = -1
+	if seconds <= 0:
+		return
+	var cf := ConfigFile.new()
+	if cf.load(current_progress_path) != OK:
+		return
+	total_play_time_seconds += seconds
+	cf.set_value("progress", TOTAL_TIME_PLAYED_TAG, total_play_time_seconds)
+	if cf.save(current_progress_path) != OK:
+		push_warning("Could not save play time for slot %d." % current_save_slot)
+
+
+func _exit_tree() -> void:
+	save_stats_progress()
+
 
 func check_progress_data_for_slot(slot_id: int) -> Dictionary:
 	var cf = ConfigFile.new()
@@ -358,4 +392,4 @@ func get_completion_percentage(max_level : float, max_collected_coll : float) ->
 	var level_progress = max_level / MAX_NUM_OF_LEVELS
 	var collectable_progress = max_collected_coll / TOTAL_COLLECTABLES
 
-	return level_progress * 0.6 + collectable_progress * 0.4
+	return (level_progress * 0.6 + collectable_progress * 0.4) * 100.0

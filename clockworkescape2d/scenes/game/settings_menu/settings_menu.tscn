@@ -6,7 +6,6 @@
 [ext_resource type="Texture2D" path="res://scenes/game/assets/menu_plate_lit_warm_brass.png" id="plate_lit"]
 [ext_resource type="FontFile" path="res://scenes/game/assets/Bangers-Regular.ttf" id="brass_font"]
 [ext_resource type="PackedScene" path="res://scenes/ui/standard_button/standard_button.tscn" id="standard"]
-[ext_resource type="Texture2D" path="res://assets/tilemap/frame_warm_brass.png" id="12_q2c6d"]
 [ext_resource type="Texture2D" path="res://scenes/game/assets/slider_gear_warm_brass.png" id="handle"]
 
 [sub_resource type="StyleBoxFlat" id="Backplate"]
@@ -161,31 +160,6 @@ PopupMenu/colors/font_hover_color = Color(1, 0.9, 0.6, 1)
 PopupMenu/constants/v_separation = 10
 PopupMenu/styles/panel = SubResource("Field")
 PopupMenu/styles/hover = SubResource("FieldHot")
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nyfwv"]
-texture = ExtResource("12_q2c6d")
-texture_region_size = Vector2i(64, 64)
-2:0/0 = 0
-2:2/0 = 0
-0:0/0 = 0
-4:0/0 = 0
-4:2/0 = 0
-4:4/0 = 0
-2:4/0 = 0
-0:4/0 = 0
-0:2/0 = 0
-
-[sub_resource type="TileSet" id="TileSet_0lnvk"]
-tile_size = Vector2i(64, 64)
-occlusion_layer_0/light_mask = 1
-terrain_set_0/mode = 0
-terrain_set_0/terrain_0/name = "Terrain 0"
-terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
-terrain_set_0/terrain_1/name = "Terrain 1"
-terrain_set_0/terrain_1/color = Color(0.5, 0.4375, 0.25, 1)
-custom_data_layer_0/name = "tile_id"
-custom_data_layer_0/type = 4
-sources/0 = SubResource("TileSetAtlasSource_nyfwv")
 
 [node name="Settings" type="Control" unique_id=568827001]
 process_mode = 3
@@ -628,15 +602,6 @@ theme_override_font_sizes/font_size = 33
 text = "BACK"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=420694839]
-unique_name_in_owner = true
-visibility_layer = 3
-z_index = 17
-self_modulate = Color(0.77, 0.79, 0.83, 1)
-tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAACAAAAAAACAAAAAAACAAAAAAADAAAAAAACAAAAAAAEAAAAAAACAAAAAAAFAAAAAAACAAAAAAAGAAAAAAACAAAAAAAHAAAAAAACAAAAAAAIAAAAAAACAAAAAAAJAAAAAAACAAAAAAAKAAAAAAACAAAAAAALAAAAAAACAAAAAAAMAAAAAAACAAAAAAANAAAAAAACAAAAAAAOAAAAAAACAAAAAAAPAAAAAAACAAAAAAAQAAAAAAACAAAAAAARAAAAAAACAAAAAAASAAAAAAACAAAAAAATAAAAAAAEAAAAAAATAAEAAAAEAAIAAAATAAIAAAAEAAIAAAATAAMAAAAEAAIAAAATAAQAAAAEAAIAAAATAAUAAAAEAAIAAAATAAYAAAAEAAIAAAATAAcAAAAEAAIAAAATAAgAAAAEAAIAAAATAAkAAAAEAAIAAAATAAoAAAAEAAIAAAATAAwAAAAEAAQAAAASAAwAAAACAAQAAAARAAwAAAACAAQAAAAQAAwAAAACAAQAAAAPAAwAAAACAAQAAAAOAAwAAAACAAQAAAANAAwAAAACAAQAAAAMAAwAAAACAAQAAAALAAwAAAACAAQAAAAKAAwAAAACAAQAAAAJAAwAAAACAAQAAAAIAAwAAAACAAQAAAAHAAwAAAACAAQAAAAGAAwAAAACAAQAAAAFAAwAAAACAAQAAAAEAAwAAAACAAQAAAADAAwAAAACAAQAAAACAAwAAAACAAQAAAABAAwAAAACAAQAAAAAAAwAAAAAAAQAAAAAAAoAAAAAAAIAAAAAAAkAAAAAAAIAAAAAAAgAAAAAAAIAAAAAAAcAAAAAAAIAAAAAAAYAAAAAAAIAAAAAAAUAAAAAAAIAAAAAAAQAAAAAAAIAAAAAAAMAAAAAAAIAAAAAAAIAAAAAAAIAAAAAAAEAAAAAAAIAAAAAAAsAAAAAAAIAAAATAAsAAAAEAAIAAAA=")
-tile_set = SubResource("TileSet_0lnvk")
-collision_enabled = false
 
 [connection signal="value_changed" from="MusicSlider" to="." method="_on_music_slider_value_changed"]
 [connection signal="toggled" from="MusicMuteButton" to="." method="_on_music_mute_button_toggled"]

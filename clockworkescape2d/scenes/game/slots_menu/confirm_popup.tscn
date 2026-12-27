@@ -1,99 +1,174 @@
 [gd_scene format=3 uid="uid://bko34aaackhcg"]
 
 [ext_resource type="Script" uid="uid://csq2uahsn2axr" path="res://scenes/game/slots_menu/confirm_popup.gd" id="1_popup"]
-[ext_resource type="Texture2D" uid="uid://cjm83aiqq2ros" path="res://scenes/game/assets/title_holder.png" id="2_banner"]
-[ext_resource type="FontFile" uid="uid://b20wtymmjh5a8" path="res://scenes/game/assets/Bangers-Regular.ttf" id="3_font"]
-[ext_resource type="PackedScene" uid="uid://dsexqvha4djrl" path="res://scenes/ui/standard_button/standard_button.tscn" id="4_button"]
+[ext_resource type="Texture2D" path="res://scenes/game/assets/menu_plate_warm_brass.png" id="plate"]
+[ext_resource type="Texture2D" path="res://scenes/game/assets/menu_plate_lit_warm_brass.png" id="plate_lit"]
+[ext_resource type="FontFile" path="res://scenes/game/assets/Bangers-Regular.ttf" id="brass_font"]
+[ext_resource type="PackedScene" path="res://scenes/ui/standard_button/standard_button.tscn" id="standard"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 30.0
-content_margin_top = 30.0
-content_margin_right = 30.0
-content_margin_bottom = 30.0
-bg_color = Color(0.17, 0.1, 0.03, 0.95)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.94509804, 0.78039217, 0.41960785, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+[sub_resource type="StyleBoxFlat" id="Backplate"]
+bg_color = Color(0.091, 0.051, 0.039, 0.88)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+border_color = Color(0.65, 0.397, 0.17, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
 
-[node name="ConfirmPopup" type="ColorRect" unique_id=1217517957]
+[sub_resource type="StyleBoxFlat" id="Inside"]
+bg_color = Color(0.133, 0.078, 0.056, 0.40)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.36, 0.204, 0.096, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[node name="ConfirmPopup" type="ColorRect"]
 process_mode = 3
-z_index = 20
+z_index = 10
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.7)
+color = Color(0.026, 0.012, 0.007, 0.78)
 script = ExtResource("1_popup")
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=2326622]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 337.0
+offset_top = 278.0
+offset_right = 943.0
+offset_bottom = 552.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Backplate")
 
-[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1887239295]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+[node name="Inset" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 346.0
+offset_top = 287.0
+offset_right = 934.0
+offset_bottom = 543.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Inside")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer" unique_id=1773704882]
-layout_mode = 2
-theme_override_constants/separation = 30
-
-[node name="Banner" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1814078365]
-custom_minimum_size = Vector2(900, 110)
-layout_mode = 2
-texture = ExtResource("2_banner")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="MessageLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/Banner" unique_id=815798442]
+[node name="MessageLabel" type="Label" parent="."]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.16862746, 0.101960786, 0.02745098, 1)
-theme_override_colors/font_outline_color = Color(0.94509804, 0.78039217, 0.41960785, 1)
-theme_override_constants/outline_size = 8
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 51
-text = "Are you sure?"
+layout_mode = 0
+offset_left = 364.0
+offset_top = 305.0
+offset_right = 916.0
+offset_bottom = 373.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.894, 0.682, 1)
+theme_override_fonts/font = ExtResource("brass_font")
+theme_override_font_sizes/font_size = 48
+text = "Delete slot 1?"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Buttons" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=2116625408]
-layout_mode = 2
-theme_override_constants/separation = 50
-alignment = 1
+[node name="Warning" type="Label" parent="."]
+layout_mode = 0
+offset_left = 364.0
+offset_top = 374.0
+offset_right = 916.0
+offset_bottom = 416.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.838, 0.649, 0.436, 1)
+theme_override_fonts/font = ExtResource("brass_font")
+theme_override_font_sizes/font_size = 26
+text = "All progress in this slot will be lost."
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="YesButton" parent="CenterContainer/PanelContainer/VBoxContainer/Buttons" unique_id=429458670 instance=ExtResource("4_button")]
+[node name="CancelButton" parent="." instance=ExtResource("standard")]
 unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath("../CancelButton")
-focus_neighbor_right = NodePath("../CancelButton")
-
-[node name="Label" parent="CenterContainer/PanelContainer/VBoxContainer/Buttons/YesButton" index="0" unique_id=1342168869]
-text = "YES"
-
-[node name="CancelButton" parent="CenterContainer/PanelContainer/VBoxContainer/Buttons" unique_id=2125978612 instance=ExtResource("4_button")]
-unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+offset_left = 393.0
+offset_top = 450.0
+offset_right = 628.0
+offset_bottom = 506.0
 focus_neighbor_left = NodePath("../YesButton")
 focus_neighbor_right = NodePath("../YesButton")
+focus_previous = NodePath("../YesButton")
+focus_next = NodePath("../YesButton")
+focus_neighbor_top = NodePath("../YesButton")
+focus_neighbor_bottom = NodePath("../YesButton")
+focus_mode = 2
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("plate")
+texture_pressed = ExtResource("plate_lit")
+texture_hover = ExtResource("plate_lit")
+texture_focused = ExtResource("plate_lit")
+texture_disabled = ExtResource("plate")
+brass_plate = true
 
-[node name="Label" parent="CenterContainer/PanelContainer/VBoxContainer/Buttons/CancelButton" index="0" unique_id=1342168869]
+[node name="Label" parent="CancelButton" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.65, 1)
+theme_override_font_sizes/font_size = 30
 text = "CANCEL"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[editable path="CenterContainer/PanelContainer/VBoxContainer/Buttons/YesButton"]
-[editable path="CenterContainer/PanelContainer/VBoxContainer/Buttons/CancelButton"]
+[node name="YesButton" parent="." instance=ExtResource("standard")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 652.0
+offset_top = 450.0
+offset_right = 887.0
+offset_bottom = 506.0
+focus_neighbor_left = NodePath("../CancelButton")
+focus_neighbor_right = NodePath("../CancelButton")
+focus_previous = NodePath("../CancelButton")
+focus_next = NodePath("../CancelButton")
+focus_neighbor_top = NodePath("../CancelButton")
+focus_neighbor_bottom = NodePath("../CancelButton")
+focus_mode = 2
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("plate")
+texture_pressed = ExtResource("plate_lit")
+texture_hover = ExtResource("plate_lit")
+texture_focused = ExtResource("plate_lit")
+texture_disabled = ExtResource("plate")
+brass_plate = true
+
+[node name="Label" parent="YesButton" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.65, 1)
+theme_override_font_sizes/font_size = 30
+text = "DELETE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[editable path="CancelButton"]
+[editable path="YesButton"]

@@ -4,8 +4,11 @@ class_name LevelPick
 signal load_level(path_to_level: String, level_id: int)
 const LEVELS_PER_PAGE := 4
 const PAGE_WIDTH := 1280.0
-const TOTAL_PAGES := 10
-const TOTAL_LEVELS := 40
+const TOTAL_LEVELS := GameSaveManager.MAX_NUM_OF_LEVELS
+const TOTAL_PAGES := ceili(float(TOTAL_LEVELS) / LEVELS_PER_PAGE)
+const PAGE_STEP := 32.0
+const PAGE_ROW := Vector2(640, 665)
+const TYPEFACE := preload("res://scenes/game/assets/Bangers-Regular.ttf")
 
 @onready var levels_root: Node2D = %Levels
 @onready var left_button: TextureButton = %ButtonLeft
@@ -27,7 +30,10 @@ func _ready() -> void:
 	if GameSaveManager.all_level_paths.is_empty():
 		GameSaveManager.set_level_paths()
 	_connect_nav_buttons()
-	var next_level_id := clampi(GameSession.current_level_id + 1, 1, TOTAL_LEVELS)
+	var unlocked := clampi(GameSaveManager.load_progress() + 1, 1, TOTAL_LEVELS)
+	var next_level_id := unlocked
+	if GameSession.current_level_id > 0:
+		next_level_id = mini(GameSession.current_level_id + 1, unlocked)
 	current_page = (next_level_id - 1) / LEVELS_PER_PAGE
 	unlock_levels()
 	_focus_edge_level(1)
@@ -90,7 +96,7 @@ func _change_page(offset: int) -> void:
 func _animate_page_transition(direction: int) -> void:
 	is_transitioning = true
 	_update_page_buttons()
-	var slide_distance = 220.0 * direction
+	var slide_distance = 105.0 * direction
 	var visible_levels: Array = []
 	for level in all_levels:
 		if is_instance_valid(level) and level.visible:
@@ -108,9 +114,9 @@ func _animate_page_transition(direction: int) -> void:
 		var tween = create_tween()
 		tween.set_trans(Tween.TRANS_SINE)
 		tween.set_ease(Tween.EASE_OUT)
-		tween.parallel().tween_property(level, "position:x", level.position.x - slide_distance, 0.75)
-		tween.parallel().tween_property(level, "rotation_degrees", 0.0, 0.75)
-		tween.parallel().tween_property(level, "modulate:a", 1.0, 0.75)
+		tween.parallel().tween_property(level, "position:x", level.position.x - slide_distance, 0.34)
+		tween.parallel().tween_property(level, "rotation_degrees", 0.0, 0.34)
+		tween.parallel().tween_property(level, "modulate:a", 1.0, 0.34)
 		tween.finished.connect(func():
 			if is_transitioning:
 				is_transitioning = false
@@ -120,7 +126,7 @@ func _animate_page_transition(direction: int) -> void:
 func _apply_page() -> void:
 	queue_redraw()
 	var max_level_unlocked: int = min(
-		GameSaveManager.load_progress() + 1,
+		GameSaveManager.max_level_reached + 1,
 		min(GameSaveManager.MAX_NUM_OF_LEVELS, GameSaveManager.all_level_paths.size())
 	)
 	var page_start_index := current_page * LEVELS_PER_PAGE + 1
@@ -144,7 +150,7 @@ func _apply_page() -> void:
 			level.is_unlocked = false
 			continue
 		level.parent = self
-		level.is_unlocked = actual_level_id <= max_level_unlocked and not GameSaveManager.all_level_paths[actual_level_id - 1].is_empty()
+		level.is_unlocked = actual_level_id <= max_level_unlocked and ResourceLoader.exists(GameSaveManager.all_level_paths[actual_level_id - 1])
 		level.update_id(actual_level_id)
 		level.set_highlight(level == current_focused_level)
 		if !level.level_selected.is_connected(_on_level_selected):
@@ -185,6 +191,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if get_tree().paused:
 		return
+	if is_transitioning:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var mouse: Vector2 = event.position - PAGE_ROW
+		var page := roundi(mouse.x / PAGE_STEP + (TOTAL_PAGES - 1) * 0.5)
+		if absf(mouse.y) <= 16 and page >= 0 and page < TOTAL_PAGES:
+			_change_page(page - current_page)
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("select_level") and current_focused_level != null:
 		current_focused_level.trigger_button()
 		get_viewport().set_input_as_handled()
@@ -234,6 +249,8 @@ func _navigate_horizontal(direction: int) -> void:
 		var next_level: Node = visible_levels[next_index]
 		if next_level.is_unlocked:
 			_focus_level(next_level)
+		else:
+			_change_page(direction)
 	else:
 		# At edge, change page directly
 		_change_page(direction)
@@ -258,7 +275,7 @@ func _get_visible_levels() -> Array:
 	return visible_levels
 
 func _on_level_selected(level_id: int) -> void:
-	if level_id < 1 or level_id > TOTAL_LEVELS:
+	if is_transitioning or level_id < 1 or level_id > mini(TOTAL_LEVELS, GameSaveManager.max_level_reached + 1):
 		return
 	GameSaveManager.current_level = level_id - 1
 	GameSaveManager.current_level_id = level_id
@@ -296,8 +313,12 @@ func _draw() -> void:
 		draw_circle(pin, 4, brass, true, -1, true)
 		draw_circle(pin - Vector2.ONE, 2, gold, true, -1, true)
 
-	var spacing := 29.0
-	var left := Vector2(640 - (TOTAL_PAGES - 1) * spacing / 2.0, 661)
+	var first := current_page * LEVELS_PER_PAGE + 1
+	var caption := "%02d - %02d   /   %02d" % [first, mini(first + LEVELS_PER_PAGE - 1, TOTAL_LEVELS), TOTAL_LEVELS]
+	draw_string(TYPEFACE, Vector2(440, 640), caption, HORIZONTAL_ALIGNMENT_CENTER, 400, 26, shadow)
+	draw_string(TYPEFACE, Vector2(440, 638), caption, HORIZONTAL_ALIGNMENT_CENTER, 400, 26, gold)
+	var spacing := PAGE_STEP
+	var left := PAGE_ROW - Vector2((TOTAL_PAGES - 1) * spacing / 2.0, 0)
 	var right := left + Vector2((TOTAL_PAGES - 1) * spacing, 0)
 	draw_line(left, right, shadow, 5)
 	draw_line(left, right, Color("#896033"), 1.5)

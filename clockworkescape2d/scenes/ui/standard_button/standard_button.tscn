@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://dsexqvha4djrl"]
 
-[ext_resource type="Texture2D" uid="uid://bupcgkgwp0qpp" path="res://scenes/ui/assets/Button_idle.png" id="1_bvain"]
-[ext_resource type="Texture2D" uid="uid://mjxsh5b223gr" path="res://scenes/ui/assets/Button_hover.png" id="2_gjosv"]
+[ext_resource type="Texture2D" path="res://scenes/ui/assets/Button_idle.png" id="1_bvain"]
+[ext_resource type="Texture2D" path="res://scenes/ui/assets/Button_hover.png" id="2_gjosv"]
 [ext_resource type="Script" uid="uid://b41cj6l234emm" path="res://scenes/ui/standard_button/standard_button.gd" id="3_gjosv"]
-[ext_resource type="FontFile" uid="uid://b20wtymmjh5a8" path="res://scenes/game/assets/Bangers-Regular.ttf" id="4_tooxe"]
+[ext_resource type="FontFile" path="res://scenes/game/assets/Bangers-Regular.ttf" id="4_tooxe"]
 
 [node name="StandardButton" type="TextureButton" unique_id=51180377]
 process_mode = 3

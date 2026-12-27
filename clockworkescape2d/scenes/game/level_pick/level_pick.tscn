@@ -10,34 +10,8 @@
 [ext_resource type="Texture2D" path="res://scenes/game/level_pick/assets/arrow_right_pressed_warm_brass.png" id="7_3emud"]
 [ext_resource type="PackedScene" uid="uid://dg4jwymeuro56" path="res://scenes/game/statistics/stats_ui.tscn" id="7_efrcl"]
 [ext_resource type="Texture2D" path="res://scenes/game/level_pick/assets/arrow_left_hover_warm_brass.png" id="7_y0gj1"]
-[ext_resource type="Texture2D" path="res://assets/tilemap/frame_warm_brass.png" id="8_ukfjd"]
 [ext_resource type="Texture2D" path="res://scenes/game/level_pick/assets/arrow_right_hover_warm_brass.png" id="10_qgave"]
 [ext_resource type="FontFile" path="res://scenes/game/assets/Bangers-Regular.ttf" id="font_pick"]
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4ufpk"]
-texture = ExtResource("8_ukfjd")
-texture_region_size = Vector2i(64, 64)
-2:0/0 = 0
-2:2/0 = 0
-0:0/0 = 0
-4:0/0 = 0
-4:2/0 = 0
-4:4/0 = 0
-2:4/0 = 0
-0:4/0 = 0
-0:2/0 = 0
-
-[sub_resource type="TileSet" id="TileSet_uiqw7"]
-tile_size = Vector2i(64, 64)
-occlusion_layer_0/light_mask = 1
-terrain_set_0/mode = 0
-terrain_set_0/terrain_0/name = "Terrain 0"
-terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
-terrain_set_0/terrain_1/name = "Terrain 1"
-terrain_set_0/terrain_1/color = Color(0.5, 0.4375, 0.25, 1)
-custom_data_layer_0/name = "tile_id"
-custom_data_layer_0/type = 4
-sources/0 = SubResource("TileSetAtlasSource_4ufpk")
 
 [node name="WorldMap" type="Node2D" unique_id=1660041574]
 script = ExtResource("1_i3w1w")
@@ -300,14 +274,7 @@ stretch_mode = 0
 [node name="Label" parent="NavigationLayer/HBoxContainer/ButtonRight" index="0" unique_id=1342168869]
 text = ""
 
-[node name="TileMapLayer" type="TileMapLayer" parent="NavigationLayer" unique_id=1309603036]
-unique_name_in_owner = true
-z_index = 3
-self_modulate = Color(0.77, 0.79, 0.83, 1)
-tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAACAAAAAAACAAAAAAACAAAAAAADAAAAAAACAAAAAAAEAAAAAAACAAAAAAAFAAAAAAACAAAAAAAGAAAAAAACAAAAAAAHAAAAAAACAAAAAAAIAAAAAAACAAAAAAAJAAAAAAACAAAAAAAKAAAAAAACAAAAAAALAAAAAAACAAAAAAAMAAAAAAACAAAAAAANAAAAAAACAAAAAAAOAAAAAAACAAAAAAAPAAAAAAACAAAAAAAQAAAAAAACAAAAAAARAAAAAAACAAAAAAASAAAAAAACAAAAAAATAAAAAAAEAAAAAAATAAEAAAAEAAIAAAATAAIAAAAEAAIAAAATAAMAAAAEAAIAAAATAAQAAAAEAAIAAAATAAUAAAAEAAIAAAATAAYAAAAEAAIAAAATAAcAAAAEAAIAAAATAAgAAAAEAAIAAAATAAkAAAAEAAIAAAATAAoAAAAEAAIAAAATAAsAAAAEAAAAAAATAAwAAAAEAAQAAAASAAwAAAACAAQAAAARAAwAAAACAAQAAAAQAAwAAAACAAQAAAAPAAwAAAACAAQAAAAOAAwAAAACAAQAAAANAAwAAAACAAQAAAAMAAwAAAACAAQAAAALAAwAAAACAAQAAAAKAAwAAAACAAQAAAAJAAwAAAACAAQAAAAIAAwAAAACAAQAAAAHAAwAAAACAAQAAAAGAAwAAAACAAQAAAAFAAwAAAACAAQAAAAEAAwAAAACAAQAAAADAAwAAAACAAQAAAACAAwAAAACAAQAAAABAAwAAAACAAQAAAAAAAwAAAAAAAQAAAAAAAoAAAAAAAIAAAAAAAkAAAAAAAIAAAAAAAgAAAAAAAIAAAAAAAcAAAAAAAIAAAAAAAYAAAAAAAIAAAAAAAUAAAAAAAIAAAAAAAQAAAAAAAIAAAAAAAMAAAAAAAIAAAAAAAIAAAAAAAIAAAAAAAEAAAAAAAIAAAAIAAsAAAACAAAAAAAJAAsAAAACAAAAAAAKAAsAAAACAAAAAAALAAsAAAACAAAAAAAMAAsAAAACAAAAAAANAAsAAAACAAAAAAAOAAsAAAACAAAAAAAPAAsAAAACAAAAAAAQAAsAAAACAAAAAAASAAsAAAACAAAAAAARAAsAAAACAAAAAAAHAAsAAAACAAAAAAAGAAsAAAACAAAAAAAFAAsAAAACAAAAAAAEAAsAAAACAAAAAAADAAsAAAACAAAAAAACAAsAAAACAAAAAAABAAsAAAACAAAAAAAAAAsAAAAAAAAAAAA=")
-tile_set = SubResource("TileSet_uiqw7")
-
-[node name="UI" parent="." unique_id=299092503 instance=ExtResource("7_efrcl")]
+[node name="UI" parent="NavigationLayer" unique_id=299092503 instance=ExtResource("7_efrcl")]
 unique_name_in_owner = true
 
 [editable path="NavigationLayer/HBoxContainer/ButtonLeft"]

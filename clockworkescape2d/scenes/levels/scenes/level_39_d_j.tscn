@@ -24,6 +24,9 @@ position = Vector2(544, 160)
 [node name="Collectable2" parent="Collectables" parent_id_path=PackedInt32Array(1785709842) index="1" unique_id=1935967838 instance=ExtResource("2_isguo")]
 position = Vector2(1410, 1056)
 
+[node name="Collectable3" parent="Collectables" index="2" instance=ExtResource("2_isguo")]
+position = Vector2(1760, 596)
+
 [node name="Spider" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="0" unique_id=1276173630 instance=ExtResource("2_tkd2h")]
 position = Vector2(864, 864)
 movement_range = 64.0

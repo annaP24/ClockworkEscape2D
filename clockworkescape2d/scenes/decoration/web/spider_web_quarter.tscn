@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://phl4klxt2yja"]
 
-[ext_resource type="Texture2D" uid="uid://bh17mgcv4csv0" path="res://scenes/decoration/assets/spider_web_quarter.png" id="1_bfi78"]
+[ext_resource type="Texture2D" path="res://scenes/decoration/assets/spider_web_quarter.png" id="1_bfi78"]
 
 [node name="SpiderWeb_Quarter" type="Node2D" unique_id=1513705380]
 z_index = -2

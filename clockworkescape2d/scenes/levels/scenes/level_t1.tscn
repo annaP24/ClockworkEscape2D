@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://3vn5xl5f5fkl" path="res://scenes/decoration/chain/chain_ui.tscn" id="6_ug7oc"]
 [ext_resource type="Script" uid="uid://du1gwvl1v4htj" path="res://scenes/game/tutorials/tutorial_t1.gd" id="7_chbwm"]
 [ext_resource type="PackedScene" uid="uid://b6vqf7vxurfts" path="res://scenes/game/tutorial_arrow/tutorial_arrow.tscn" id="8_yk1n5"]
-[ext_resource type="Texture2D" uid="uid://e7m2gf5hp5pb" path="res://scenes/game/tutorial_arrow/assets/up.png" id="9_lmcny"]
+[ext_resource type="Texture2D" path="res://scenes/game/tutorial_arrow/assets/up.png" id="9_lmcny"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bkju3"]
 size = Vector2(122, 72)

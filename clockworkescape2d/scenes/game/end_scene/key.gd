@@ -35,6 +35,7 @@ func _on_detection_area_body_entered(body: Node2D) -> void:
 		_idle_tween.kill()
 		scale = Vector2(0.08, 0.08)
 		detection_area.set_deferred("monitoring", false)
-		var tween : Tween = get_tree().create_tween()
+		var tween := create_tween()
 		tween.tween_property(self, "_hover_offset", Vector2(-30, -40), 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		AudioManager.play_sfx("collected")
 		EventBus.key_collected.emit()

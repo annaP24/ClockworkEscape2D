@@ -3,13 +3,25 @@
 [ext_resource type="Script" uid="uid://bkl4v7vy48806" path="res://scenes/interactables/exit/last_exit.gd" id="1_cvg7n"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_03acl"]
-size = Vector2(208, 33)
+size = Vector2(124, 54)
+
+[sub_resource type="RectangleShape2D" id="GateShape"]
+size = Vector2(128, 64)
 
 [node name="LastExit" type="Area2D" unique_id=1714007475]
+z_index = 8
+collision_layer = 0
+collision_mask = 16
 script = ExtResource("1_cvg7n")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=832701807]
-position = Vector2(89, 6.5)
+position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_03acl")
+
+[node name="Gate" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Gate"]
+shape = SubResource("GateShape")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

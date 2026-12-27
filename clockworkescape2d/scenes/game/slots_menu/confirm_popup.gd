@@ -10,16 +10,18 @@ signal cancelled
 
 func _ready() -> void:
 	yes_button.pressed.connect(_on_yes_pressed)
-	cancel_button.pressed.connect(_on_cancel_pressed)
+	cancel_button.pressed.connect(cancel)
 	cancel_button.grab_focus()
 
 func set_message(text: String) -> void:
 	message_label.text = text
 
 func _on_yes_pressed() -> void:
-	confirmed.emit()
-	queue_free()
+	if not is_queued_for_deletion():
+		queue_free()
+		confirmed.emit()
 
-func _on_cancel_pressed() -> void:
-	cancelled.emit()
-	queue_free()
+func cancel() -> void:
+	if not is_queued_for_deletion():
+		queue_free()
+		cancelled.emit()

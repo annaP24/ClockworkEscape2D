@@ -1,15 +1,19 @@
-extends Control
-@onready var score_label: Label = %ScoreLabel
-@onready var deaths_label: Label = %DeathsLabel
-@onready var levels_label: Label = %LevelsLabel
+extends Panel
 
 func _ready() -> void:
-	EventBus.world_hide_score_view.connect(_on_hide_socore)
+	EventBus.world_hide_score_view.connect(_set_stats_visible)
+	# LevelPick loads the selected slot in its own _ready, after its children.
+	_refresh.call_deferred()
 
-func _process(_delta: float) -> void:
-	score_label.text = str(GameSaveManager.max_collected) + "/ 60"
-	deaths_label.text = str(GameSaveManager.max_deaths_for_slot)
-	levels_label.text = str(GameSaveManager.max_level_reached) + "/ " + str(GameSaveManager.MAX_NUM_OF_LEVELS)
 
-func _on_hide_socore(is_score_visible : bool) -> void:
-	visible = is_score_visible
+func _refresh() -> void:
+	%LevelsLabel.text = "%d / %d" % [GameSaveManager.max_level_reached, GameSaveManager.MAX_NUM_OF_LEVELS]
+	%ScoreLabel.text = "%d / %d" % [GameSaveManager.max_collected, GameSaveManager.TOTAL_COLLECTABLES]
+	%DeathsLabel.text = str(GameSaveManager.max_deaths_for_slot)
+	%TimeLabel.text = GameSaveManager.format_play_time(GameSaveManager.get_total_play_time())
+
+
+func _set_stats_visible(show_stats: bool) -> void:
+	visible = show_stats
+	if visible:
+		_refresh()

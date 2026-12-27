@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=4 uid="uid://cx0xw7kuwquce"]
 
-[ext_resource type="FontFile" uid="uid://b20wtymmjh5a8" path="res://scenes/game/assets/Bangers-Regular.ttf" id="1_nkclu"]
+[ext_resource type="FontFile" path="res://scenes/game/assets/Bangers-Regular.ttf" id="1_nkclu"]
 
 [sub_resource type="Image" id="Image_08kyh"]
 data = {

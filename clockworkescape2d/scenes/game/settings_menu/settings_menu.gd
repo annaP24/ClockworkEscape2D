@@ -31,7 +31,7 @@ func _fill_sizes() -> void:
 	resolution_list.clear()
 	resolution_list.allow_reselect = true
 	for id in SettingManager.available_resolutions():
-		var size := SettingManager.WINDOW_SIZES[id]
+		var size: Vector2i = SettingManager.WINDOW_SIZES[id]
 		resolution_list.add_item("%d x %d" % [size.x, size.y], id)
 	resolution_list.add_item("Fullscreen", SettingManager.FULLSCREEN_ID)
 	resolution_list.select(resolution_list.get_item_index(SettingManager.display_choice()))
@@ -94,7 +94,7 @@ func _on_menu_button_item_selected(index: int) -> void:
 
 
 func _change_display(id: int) -> void:
-	var result := SettingManager.apply_resolution(id)
+	var result: Error = SettingManager.apply_resolution(id)
 	if result != OK:
 		_fill_sizes()
 		display_note.text = "That size no longer fits this screen." if result == ERR_INVALID_PARAMETER else "Could not save the display settings."
@@ -109,8 +109,8 @@ func _on_neutral_pressed() -> void:
 
 func set_defaults() -> void:
 	_show_values(SettingManager.default_music_vol, SettingManager.default_sfx_vol, SettingManager.default_brightness)
-	var choices := SettingManager.available_resolutions()
-	var preferred := SettingManager.default_resolution
+	var choices: Array[int] = SettingManager.available_resolutions()
+	var preferred: int = SettingManager.default_resolution
 	_change_display(preferred if choices.has(preferred) else choices.back())
 
 

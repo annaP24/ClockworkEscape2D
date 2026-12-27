@@ -51,7 +51,7 @@ func _shake_locked_button():
 	shake_tween.tween_property(sprite, "position", original_position, 0.1)
 
 func trigger_button():
-	if not is_unlocked:
+	if not is_unlocked or (parent and parent.is_transitioning):
 		return
 	set_sprite_state(ButtonState.PRESSED)
 	AudioManager.play_sfx("click", 0.2)

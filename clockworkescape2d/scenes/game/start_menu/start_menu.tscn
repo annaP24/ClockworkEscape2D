@@ -6,34 +6,8 @@
 [ext_resource type="Texture2D" path="res://scenes/game/assets/menu_plate_lit_warm_brass.png" id="plate_lit"]
 [ext_resource type="FontFile" path="res://scenes/game/assets/Bangers-Regular.ttf" id="brass_font"]
 [ext_resource type="PackedScene" path="res://scenes/ui/standard_button/standard_button.tscn" id="standard"]
-[ext_resource type="Texture2D" path="res://assets/tilemap/frame_warm_brass.png" id="8_fjnit"]
 [ext_resource type="Texture2D" path="res://scenes/character_custom_data_layer/assets/dark/gear_luminous_warm_brass.png" id="player"]
 [ext_resource type="Texture2D" path="res://scenes/collectables/assets/collectable_new_warm_brass.png" id="collectable"]
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mxtvh"]
-texture = ExtResource("8_fjnit")
-texture_region_size = Vector2i(64, 64)
-2:0/0 = 0
-2:2/0 = 0
-0:0/0 = 0
-4:0/0 = 0
-4:2/0 = 0
-4:4/0 = 0
-2:4/0 = 0
-0:4/0 = 0
-0:2/0 = 0
-
-[sub_resource type="TileSet" id="TileSet_fjnit"]
-tile_size = Vector2i(64, 64)
-occlusion_layer_0/light_mask = 1
-terrain_set_0/mode = 0
-terrain_set_0/terrain_0/name = "Terrain 0"
-terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
-terrain_set_0/terrain_1/name = "Terrain 1"
-terrain_set_0/terrain_1/color = Color(0.5, 0.4375, 0.25, 1)
-custom_data_layer_0/name = "tile_id"
-custom_data_layer_0/type = 4
-sources/0 = SubResource("TileSetAtlasSource_mxtvh")
 
 [node name="StartMenu" type="Control" unique_id=339159820]
 process_mode = 3
@@ -211,15 +185,6 @@ theme_override_font_sizes/font_size = 42
 text = "QUIT"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=670809566]
-unique_name_in_owner = true
-visibility_layer = 3
-z_index = 17
-self_modulate = Color(0.77, 0.79, 0.83, 1)
-tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAACAAAAAAACAAAAAAACAAAAAAADAAAAAAACAAAAAAAEAAAAAAACAAAAAAAFAAAAAAACAAAAAAAGAAAAAAACAAAAAAAHAAAAAAACAAAAAAAIAAAAAAACAAAAAAAJAAAAAAACAAAAAAAKAAAAAAACAAAAAAALAAAAAAACAAAAAAAMAAAAAAACAAAAAAANAAAAAAACAAAAAAAOAAAAAAACAAAAAAAPAAAAAAACAAAAAAAQAAAAAAACAAAAAAARAAAAAAACAAAAAAASAAAAAAACAAAAAAATAAAAAAAEAAAAAAATAAEAAAAEAAIAAAATAAIAAAAEAAIAAAATAAMAAAAEAAIAAAATAAQAAAAEAAIAAAATAAUAAAAEAAIAAAATAAYAAAAEAAIAAAATAAcAAAAEAAIAAAATAAgAAAAEAAIAAAATAAkAAAAEAAIAAAATAAoAAAAEAAIAAAATAAwAAAAEAAQAAAASAAwAAAACAAQAAAARAAwAAAACAAQAAAAQAAwAAAACAAQAAAAPAAwAAAACAAQAAAAOAAwAAAACAAQAAAANAAwAAAACAAQAAAAMAAwAAAACAAQAAAALAAwAAAACAAQAAAAKAAwAAAACAAQAAAAJAAwAAAACAAQAAAAIAAwAAAACAAQAAAAHAAwAAAACAAQAAAAGAAwAAAACAAQAAAAFAAwAAAACAAQAAAAEAAwAAAACAAQAAAADAAwAAAACAAQAAAACAAwAAAACAAQAAAABAAwAAAACAAQAAAAAAAwAAAAAAAQAAAAAAAoAAAAAAAIAAAAAAAkAAAAAAAIAAAAAAAgAAAAAAAIAAAAAAAcAAAAAAAIAAAAAAAYAAAAAAAIAAAAAAAUAAAAAAAIAAAAAAAQAAAAAAAIAAAAAAAMAAAAAAAIAAAAAAAIAAAAAAAIAAAAAAAEAAAAAAAIAAAAAAAsAAAAAAAIAAAATAAsAAAAEAAIAAAA=")
-tile_set = SubResource("TileSet_fjnit")
-collision_enabled = false
 
 [editable path="StartButton"]
 [editable path="SettingsButton"]

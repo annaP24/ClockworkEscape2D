@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://cawwx7caap8r8"]
 
 [ext_resource type="Script" uid="uid://bohlq2w6vb53f" path="res://scenes/game/tutorial_banner/tutorial_banner.gd" id="1_55f6i"]
-[ext_resource type="FontFile" uid="uid://b20wtymmjh5a8" path="res://scenes/game/assets/Bangers-Regular.ttf" id="2_c8sp6"]
-[ext_resource type="Texture2D" uid="uid://cjm83aiqq2ros" path="res://scenes/game/assets/title_holder.png" id="2_i1dmg"]
+[ext_resource type="FontFile" path="res://scenes/game/assets/Bangers-Regular.ttf" id="2_c8sp6"]
+[ext_resource type="Texture2D" path="res://scenes/game/assets/title_holder.png" id="2_i1dmg"]
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_w6mcs"]
 color = Color(0.16862746, 0.101960786, 0.02745098, 1)

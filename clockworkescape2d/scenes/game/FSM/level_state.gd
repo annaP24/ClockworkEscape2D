@@ -35,12 +35,14 @@ func _load_level(path_to_level : String, level_id : int):
 	if current_level_instance:
 		current_level_instance.set("level_id", level_id)
 		if actor:
+			GameSaveManager.start_play_session()
 			actor.add_child(current_level_instance)
 		else:
 			push_error("Level state has no actor assigned. Set actor to the Scene node.")
 
 func _unload_level():
 	if current_level_instance:
+		GameSaveManager.save_stats_progress()
 		current_level_instance.queue_free()
 		current_level_instance = null
 

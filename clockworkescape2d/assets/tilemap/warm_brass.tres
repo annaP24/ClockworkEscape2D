@@ -1,8 +1,8 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://c8ab8ib2bkn6h"]
 
-[ext_resource type="Texture2D" path="res://assets/tilemap/brass_plate_warm_brass.png" id="3_40ga3"]
-[ext_resource type="Texture2D" path="res://assets/tilemap/walkable_warm_brass.png" id="5_g7p6o"]
-[ext_resource type="Texture2D" path="res://assets/tilemap/sords_warm_brass.png" id="5_ynct0"]
+[ext_resource type="Texture2D" uid="uid://02mkmj3dy227" path="res://assets/tilemap/brass_plate_warm_brass.png" id="3_40ga3"]
+[ext_resource type="Texture2D" uid="uid://drrwhq5kmtair" path="res://assets/tilemap/walkable_warm_brass.png" id="5_g7p6o"]
+[ext_resource type="Texture2D" uid="uid://df07fcwngbq4p" path="res://assets/tilemap/sords_warm_brass.png" id="5_ynct0"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g7p6o"]
 texture = ExtResource("5_ynct0")

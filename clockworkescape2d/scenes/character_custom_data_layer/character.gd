@@ -96,9 +96,9 @@ func _unhandled_input(event):
 			debug_double_jump = not debug_double_jump
 			apply_abilities()
 			print("DEBUG double jump: ", debug_double_jump)
-	if event.is_action_pressed("ui_debug_1"):
+	if OS.is_debug_build() and event.is_action_pressed("ui_debug_1"):
 		CutSceneManager.start_cutscene(true)
-	if event.is_action_pressed("ui_debug_2"):
+	if OS.is_debug_build() and event.is_action_pressed("ui_debug_2"):
 		CutSceneManager.start_cutscene(false)
 
 func apply_abilities() -> void:
