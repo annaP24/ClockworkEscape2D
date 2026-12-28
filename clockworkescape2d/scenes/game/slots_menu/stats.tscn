@@ -9,6 +9,9 @@
 [ext_resource type="Texture2D" path="res://scenes/game/statistics/assets/watch_warm_brass.png" id="watch"]
 [ext_resource type="Texture2D" path="res://scenes/game/statistics/assets/new_save_warm_brass.png" id="new_save"]
 
+[ext_resource type="Texture2D" path="res://scenes/game/level_pick/assets/level_pick_hover_warm_brass.png" id="gold"]
+[ext_resource type="Material" path="res://scenes/character_custom_data_layer/golden_gear.tres" id="gold_skin"]
+
 [sub_resource type="StyleBoxFlat" id="Card"]
 bg_color = Color(0.111, 0.063, 0.042, 0.96)
 border_width_left = 2
@@ -109,6 +112,18 @@ mouse_filter = 2
 texture = ExtResource("plate")
 expand_mode = 1
 stretch_mode = 0
+
+[node name="GoldBadge" type="TextureRect" parent="."]
+unique_name_in_owner = true
+material = ExtResource("gold_skin")
+visible = false
+offset_left = 212.0
+offset_top = 18.0
+offset_right = 260.0
+offset_bottom = 66.0
+mouse_filter = 2
+texture = ExtResource("gold")
+expand_mode = 1
 
 [node name="SlotTitle" type="Label" parent="."]
 unique_name_in_owner = true

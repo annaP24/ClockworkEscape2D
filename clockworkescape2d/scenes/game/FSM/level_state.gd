@@ -3,6 +3,7 @@ extends WorldViewState
 var current_level_instance : Node = null
 
 func enter() -> void:
+	EventBus.ending_menu_requested.connect(_on_ending_menu_requested)
 	var request = GameSession.consume_level_request()
 	if request["path"] != "":
 		_load_level(request["path"], request["id"])
@@ -14,6 +15,7 @@ func enter() -> void:
 		EventBus.level_return_to_map.connect(_on_return_to_map_received)
 
 func exit() -> void:
+	EventBus.ending_menu_requested.disconnect(_on_ending_menu_requested)
 	_unload_level()
 	if EventBus.level_quit_requested.is_connected(_on_quit_level_received):
 		EventBus.level_quit_requested.disconnect(_on_quit_level_received)
@@ -49,6 +51,9 @@ func _unload_level():
 #----------------- Signals -----------------------------------------
 func _on_quit_level_received() -> void:
 	request_change.emit(self, "LevelPickMenu")
+
+func _on_ending_menu_requested() -> void:
+	request_change.emit(self, "StartMenu")
 
 func _on_restart_level_received() -> void:
 	request_change.emit(self, "Level")

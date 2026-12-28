@@ -2,6 +2,7 @@ extends Node
 
 var current_level_path: String = ""
 var current_level_id: int = -1
+var level_completed := false
 var current_save_slot: int = 1
 var current_screen: String = "start_menu"
 var is_joypad_connected: bool = false
@@ -36,6 +37,7 @@ func update_mouse_visibility(force_hidden: bool = false) -> void:
 func set_level_request(path_to_level: String, level_id: int) -> void:
 	current_level_path = path_to_level
 	current_level_id = level_id
+	level_completed = false
 	pending_level_request = {
 		"path": path_to_level,
 		"id": level_id,

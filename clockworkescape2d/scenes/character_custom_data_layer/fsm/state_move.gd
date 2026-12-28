@@ -2,10 +2,7 @@ extends FsmNodeState
 
 func Enter(player_node):
 	super(player_node)
-	player.jump_count = player.max_jump_count
-	player.wall_jump_count = player.wall_jump_count_max
-	player.can_coyote_jump = true
-	player.reset_dash()
+	player.reset_ground_moves()
 	player.is_player_moving = true
 	update_run_animation(get_input_x())
 
@@ -19,13 +16,11 @@ func Physics_Update(delta):
 	player.move_and_slide()
 	update_run_animation(inputX)
 
-	if not player.is_on_floor():
-		player.coyote_timer.start(player.coyote_timeout)
-
 	var wall_side = player.get_walkable_wall_side()
 	if Input.is_action_just_pressed("jump"):
 		change_state("JumpState")
 	elif !player.is_on_floor():
+		player.coyote_timer.start(player.coyote_timeout)
 		player.set_can_grab(false)
 		change_state("FallState")
 	elif try_dash():

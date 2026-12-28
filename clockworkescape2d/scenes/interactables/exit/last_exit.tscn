@@ -2,10 +2,12 @@
 
 [ext_resource type="Script" uid="uid://bkl4v7vy48806" path="res://scenes/interactables/exit/last_exit.gd" id="1_cvg7n"]
 
+[ext_resource type="FontFile" path="res://scenes/game/assets/Bangers-Regular.ttf" id="font"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_03acl"]
 size = Vector2(124, 54)
 
-[sub_resource type="RectangleShape2D" id="GateShape"]
+[sub_resource type="RectangleShape2D" id="CeilingShape"]
 size = Vector2(128, 64)
 
 [node name="LastExit" type="Area2D" unique_id=1714007475]
@@ -18,10 +20,25 @@ script = ExtResource("1_cvg7n")
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_03acl")
 
-[node name="Gate" type="StaticBody2D" parent="."]
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, -64)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Gate"]
-shape = SubResource("GateShape")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ceiling"]
+shape = SubResource("CeilingShape")
+
+[node name="Hint" type="Label" parent="."]
+offset_left = -1584.0
+offset_top = -32.0
+offset_right = -144.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.6, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.06, 0.02, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 43
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

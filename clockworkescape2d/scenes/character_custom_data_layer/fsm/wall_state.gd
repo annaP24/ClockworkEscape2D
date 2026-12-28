@@ -12,6 +12,7 @@ func Enter(player_node):
 	player.wall_jump_coyote_timer.start(player.wall_coyote_timeout)
 	# cw und ccw detection
 	roll_direction = get_roll_direction()
+	player.coyote_timer.stop()
 	player.jump_count = player.max_jump_count
 	if roll_direction == 0:
 		player.set_can_grab(false)

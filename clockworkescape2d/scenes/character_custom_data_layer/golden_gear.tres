@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dw3vrq65f80uv"]
+
+[ext_resource type="Texture2D" uid="uid://katu5cbgnq2e" path="res://scenes/game/level_pick/assets/level_pick_hover_warm_brass.png" id="gold"]
+
+[sub_resource type="Shader" id="engraved"]
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+uniform sampler2D gold : source_color, filter_linear_mipmap;
+
+void fragment() {
+	vec2 p = UV - 0.5;
+	vec4 rim = texture(gold, p * 0.92 + 0.5);
+	float r = length(p);
+	float pulse = 0.5 + 0.5 * sin(TIME * 3.0);
+	vec3 core = mix(vec3(1.0, 0.56, 0.04), vec3(0.27, 0.055, 0.008), smoothstep(0.03, 0.20, r));
+	float star = abs(p.x * p.y) * 55.0 + r * 4.8;
+	core = mix(core, vec3(1.0, 1.0, 0.68), 1.0 - smoothstep(0.48, 0.68 + 0.16 * pulse, star));
+	rim.rgb = mix(core, rim.rgb, smoothstep(0.196, 0.218, r));
+	COLOR = rim;
+}
+"
+
+[resource]
+shader = SubResource("engraved")
+shader_parameter/gold = ExtResource("gold")

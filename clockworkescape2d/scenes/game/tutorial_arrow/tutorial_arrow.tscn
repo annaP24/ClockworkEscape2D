@@ -1,8 +1,11 @@
 [gd_scene format=3 uid="uid://b6vqf7vxurfts"]
 
-[ext_resource type="Texture2D" uid="uid://ccx5va60y1ig2" path="res://scenes/game/tutorial_arrow/assets/jump.png" id="1_s5kuc"]
-[ext_resource type="Script" uid="uid://bhi67pqvvum7s" path="res://scenes/game/tutorial_arrow/tutorial_arrow.gd" id="2_mooqp"]
+[ext_resource type="Script" uid="uid://bhi67pqvvum7s" path="res://scenes/game/tutorial_arrow/tutorial_arrow.gd" id="arrow"]
 
-[node name="ArrowToCollectable1" type="Sprite2D" unique_id=1474079018]
-texture = ExtResource("1_s5kuc")
-script = ExtResource("2_mooqp")
+[sub_resource type="CanvasItemMaterial" id="enamel"]
+light_mode = 1
+
+[node name="TutorialArrow" type="Node2D" unique_id=1474079018]
+z_index = -2
+material = SubResource("enamel")
+script = ExtResource("arrow")

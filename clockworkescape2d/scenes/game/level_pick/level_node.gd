@@ -1,6 +1,7 @@
 extends Area2D
 class_name LevelNode
 signal level_selected(level_id)
+signal locked_pressed(level_id: int)
 
 
 @export var level_id: int
@@ -18,6 +19,7 @@ signal level_selected(level_id)
 @onready var collectables_visual: CollectableVisual = $CollectablesVisual
 var parent : LevelPick
 var is_selected : bool = false
+var gear_locked := false
 var init_scale : Vector2 = Vector2(1,1)
 var shake_tween :Tween
 var focus_tween: Tween
@@ -33,15 +35,12 @@ func _ready():
 
 func _input_event(_viewport, event, _shape_idx):
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if is_unlocked:
-			trigger_button()
-		else:
-			_shake_locked_button()
+		trigger_button()
 
 func _shake_locked_button():
 	if shake_tween != null and shake_tween.is_running():
 		return
-	shake_tween = get_tree().create_tween()
+	shake_tween = create_tween()
 	#Shake the locked button diagonally: up-left, down-right, back to initial position
 	var shake_offset = Vector2(-4, -4)
 	var original_position = sprite.position
@@ -51,7 +50,11 @@ func _shake_locked_button():
 	shake_tween.tween_property(sprite, "position", original_position, 0.1)
 
 func trigger_button():
-	if not is_unlocked or (parent and parent.is_transitioning):
+	if parent and parent.is_transitioning:
+		return
+	if not is_unlocked:
+		_shake_locked_button()
+		locked_pressed.emit(level_id)
 		return
 	set_sprite_state(ButtonState.PRESSED)
 	AudioManager.play_sfx("click", 0.2)
@@ -76,9 +79,10 @@ func set_sprite_state(state: ButtonState) -> void:
 
 
 func set_highlight(active: bool) -> void:
-	is_selected = active and is_unlocked
+	is_selected = active and (is_unlocked or gear_locked)
 	if not is_unlocked:
 		set_sprite_state(ButtonState.DISABLED)
+		$SelectionGlow.visible = is_selected
 	elif is_selected:
 		set_sprite_state(ButtonState.FOCUSED)
 	else:

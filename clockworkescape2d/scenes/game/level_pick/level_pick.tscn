@@ -277,5 +277,21 @@ text = ""
 [node name="UI" parent="NavigationLayer" unique_id=299092503 instance=ExtResource("7_efrcl")]
 unique_name_in_owner = true
 
+[node name="GearRequirement" type="Label" parent="NavigationLayer"]
+unique_name_in_owner = true
+visible = false
+offset_left = 40.0
+offset_top = 595.0
+offset_right = 1240.0
+offset_bottom = 650.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.06, 0.02, 1)
+theme_override_constants/outline_size = 7
+theme_override_fonts/font = ExtResource("font_pick")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [editable path="NavigationLayer/HBoxContainer/ButtonLeft"]
 [editable path="NavigationLayer/HBoxContainer/ButtonRight"]

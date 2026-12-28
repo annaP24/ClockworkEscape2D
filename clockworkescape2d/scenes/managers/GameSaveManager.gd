@@ -9,8 +9,11 @@ const PROGRESS_PATH = "res://"
 const LEVELS_PATH = "res://levels.cfg"
 const COLLECTED_IN_LEVEL_TAG = "collected_per_level" # legacy: count per level
 const COLLECTED_MASK_TAG = "collected_mask"
-const MID_SCENE_SEEN_TAG = "clock_repaired_at_20"
-const END_SCENE_SEEN_TAG = "clock_restored_at_40"
+const INTRO_TAG := "intro_seen"
+const FIRST_REPAIR_TAG := "first_gear_repair"
+const SECOND_REPAIR_TAG := "second_gear_repair"
+const CLOCK_WOUND_TAG := "clock_wound"
+const MASTERY_TAG := "golden_gear"
 const MAX_LEVEL_TAG = "max_level"
 const MAX_COLLECTED_TAG = "max_collected"
 const TOTAL_DEATHS_TAG = "deaths"
@@ -20,13 +23,19 @@ const ABILITY_DASH = "dash"
 const ABILITY_DOUBLE_JUMP = "double_jump"
 const NR_OF_LEVLES_TAG = "nr_of_levels"
 const MAX_NUM_OF_LEVELS = 40
-const DOUBLE_JUMP_LEVEL := 16
-const DASH_LEVEL := 31
-const MIDPOINT_LEVEL := 20
-const TOTAL_COLLECTABLES = MAX_NUM_OF_LEVELS * 3
+const ABILITY_ROOMS := {
+	ABILITY_DOUBLE_JUMP: "level_16_j.tscn",
+	ABILITY_DASH: "level_31_d_j.tscn",
+}
+const GEARS_PER_LEVEL := 3
+const TOTAL_COLLECTABLES := MAX_NUM_OF_LEVELS * GEARS_PER_LEVEL
+const FIRST_REPAIR := TOTAL_COLLECTABLES / 3
+const GEARS_TO_WIND := FIRST_REPAIR * 2
 
 # F6 runs use temporary powers and never write to a campaign slot.
 var practice_abilities: Dictionary = {}
+var practice_level_id := 0
+var gear_save_ids: Dictionary[int, String] = {}
 var max_level_reached : int = 0 # Number of finished levels
 var max_collected : int = 0
 var _session_started_msec := -1
@@ -106,7 +115,7 @@ func load_progress() -> int:
 
 	if cf.load(current_progress_path) == OK:
 		max_level_reached = cf.get_value("progress", MAX_LEVEL_TAG, 0)
-		max_collected = cf.get_value("progress", MAX_COLLECTED_TAG, 0)
+		max_collected = _count_gears(cf)
 		total_play_time_seconds = cf.get_value("progress", TOTAL_TIME_PLAYED_TAG,0.0)
 		max_deaths_for_slot = cf.get_value("progress", TOTAL_DEATHS_TAG,0)
 		return max_level_reached
@@ -145,11 +154,12 @@ func get_collected_mask(level_id : int) -> int:
 	return 0
 
 func _read_mask(cfg : ConfigFile, level_id : int) -> int:
-	if cfg.has_section_key(COLLECTED_MASK_TAG, str(level_id)):
-		return int(cfg.get_value(COLLECTED_MASK_TAG, str(level_id), 0))
-	# Old saves stored only a count; treat it as the first n collectables.
-	var legacy_count : int = int(cfg.get_value(COLLECTED_IN_LEVEL_TAG, str(level_id), 0))
-	return (1 << legacy_count) - 1
+	var key: String = gear_save_ids.get(level_id, str(level_id))
+	if cfg.has_section_key(COLLECTED_MASK_TAG, key):
+		return int(cfg.get_value(COLLECTED_MASK_TAG, key, 0)) & ((1 << GEARS_PER_LEVEL) - 1)
+	# Old saves stored only a count. Treat it as the first n collectables.
+	var legacy_count : int = int(cfg.get_value(COLLECTED_IN_LEVEL_TAG, key, 0))
+	return (1 << clampi(legacy_count, 0, GEARS_PER_LEVEL)) - 1
 
 func _count_bits(mask : int) -> int:
 	var n := 0
@@ -160,12 +170,20 @@ func _count_bits(mask : int) -> int:
 
 func get_total_collected() -> int:
 	var cfg = ConfigFile.new()
-	if cfg.load(current_progress_path) != OK:
+	if current_progress_path.is_empty() or cfg.load(current_progress_path) != OK:
 		return 0
+	return _count_gears(cfg)
+
+func _count_gears(cfg: ConfigFile) -> int:
 	var total := 0
 	for i in range(1, MAX_NUM_OF_LEVELS + 1):
 		total += _count_bits(_read_mask(cfg, i))
 	return total
+
+## A gear already collected in the last room cannot be picked up again there.
+func gears_needed_to_enter_final() -> int:
+	var available := GEARS_PER_LEVEL - get_collected_count_for_level(MAX_NUM_OF_LEVELS)
+	return maxi(0, GEARS_TO_WIND - max_collected - available)
 
 func is_scene_seen(tag : String) -> bool:
 	if current_progress_path.is_empty():
@@ -183,16 +201,16 @@ func mark_scene_seen(tag : String) -> void:
 	cfg.save(current_progress_path)
 
 func has_ability(ability: String) -> bool:
+	# Both the campaign and direct scene runs follow the order in levels.cfg.
+	var lesson := all_level_paths.find(levels_path + ABILITY_ROOMS[ability]) + 1
 	if current_progress_path.is_empty():
-		return practice_abilities.has(ability)
+		return practice_abilities.has(ability) or (lesson > 0 and practice_level_id > lesson)
 	var cfg := ConfigFile.new()
 	if cfg.load(current_progress_path) != OK:
 		return false
-	# A save from an earlier build may already be past the pickup room.
+	# Existing slots may already be past a relocated pickup.
 	var completed := int(cfg.get_value("progress", MAX_LEVEL_TAG, 0))
-	var earned := (ability == ABILITY_DOUBLE_JUMP and completed >= DOUBLE_JUMP_LEVEL) \
-			or (ability == ABILITY_DASH and completed >= DASH_LEVEL)
-	return earned or cfg.get_value(ABILITIES_TAG, ability, false)
+	return (lesson > 0 and completed >= lesson) or cfg.get_value(ABILITIES_TAG, ability, false)
 
 func unlock_ability(ability: String) -> void:
 	if current_progress_path.is_empty():
@@ -257,25 +275,18 @@ func commit_level_collectables(level_id : int, run_mask : int):
 	if FileAccess.file_exists(current_progress_path):
 		cf.load(current_progress_path)
 	var saved_mask := _read_mask(cf, level_id)
+	var key: String = gear_save_ids.get(level_id, str(level_id))
 	var new_mask := saved_mask | run_mask
-	if new_mask == saved_mask and cf.has_section_key(COLLECTED_MASK_TAG, str(level_id)):
+	if new_mask == saved_mask and cf.has_section_key(COLLECTED_MASK_TAG, key):
 		return
-	cf.set_value(COLLECTED_MASK_TAG, str(level_id), new_mask)
-	cf.save(current_progress_path)
-	_update_total_collected()
-
-func _update_total_collected():
-	var cf = ConfigFile.new()
-	if FileAccess.file_exists(current_progress_path):
-		cf.load(current_progress_path)
-	max_collected = 0
-	for i in range(1, MAX_NUM_OF_LEVELS + 1):
-		max_collected += _count_bits(_read_mask(cf, i))
+	cf.set_value(COLLECTED_MASK_TAG, key, new_mask)
+	max_collected = _count_gears(cf)
 	cf.set_value("progress", MAX_COLLECTED_TAG, max_collected)
 	cf.save(current_progress_path)
 
 func set_level_paths():
 	all_level_paths.clear()
+	gear_save_ids.clear()
 	var nr_of_levels : int
 	var cfg = ConfigFile.new()
 	if FileAccess.file_exists(LEVELS_PATH):
@@ -284,6 +295,7 @@ func set_level_paths():
 			for i in range(1, nr_of_levels + 1):
 				var level_scene : String = cfg.get_value("level_order", str(i))
 				all_level_paths.append(levels_path + level_scene if not level_scene.is_empty() else "")
+				gear_save_ids[i] = str(cfg.get_value("gear_save_ids", level_scene.get_basename(), i))
 
 func get_next_level_path() -> String:
 	current_level += 1
@@ -369,7 +381,8 @@ func check_progress_data_for_slot(slot_id: int) -> Dictionary:
 
 	if cf.load(file_name) == OK:
 		dic["level"] = cf.get_value("progress", MAX_LEVEL_TAG, 0)
-		dic["collected"] = cf.get_value("progress", MAX_COLLECTED_TAG, 0)
+		dic["collected"] = _count_gears(cf)
+		dic["mastery"] = cf.get_value("progress", MASTERY_TAG, false)
 		dic["time"] = cf.get_value("progress", TOTAL_TIME_PLAYED_TAG, 0)
 		dic["deaths"] = cf.get_value("progress", TOTAL_DEATHS_TAG, 0)
 		dic["progress"] = get_completion_percentage(float(dic["level"]), float(dic["collected"]))

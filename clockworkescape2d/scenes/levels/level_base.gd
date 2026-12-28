@@ -1,6 +1,8 @@
 extends Node2D
 class_name Level
 
+const PAUSE_MENU := preload("res://scenes/game/pause_menu.tscn")
+
 @export var level_id : int
 @onready var collectable_scene = preload("res://scenes/collectables/collectable.tscn")
 @onready var player_scene = preload("res://scenes/character_custom_data_layer/character.tscn")
@@ -11,21 +13,44 @@ var finishing := false
 var player : PlayerFsmCustomDataLayer
 ## Collectables picked up in this run; saved only when the exit is reached.
 var run_mask : int = 0
+var campaign := false
+var gears_held := 0
+
+func _enter_tree() -> void:
+	# F6 bypasses the campaign loader. Set the room before pickups check their powers.
+	if GameSaveManager.current_progress_path.is_empty():
+		var index := GameSaveManager.all_level_paths.find(scene_file_path)
+		if index >= 0:
+			level_id = index + 1
+			GameSaveManager.practice_level_id = level_id
+
 
 func _ready() -> void:
 	camera_2d = %Camera2D
+	campaign = get_tree().current_scene != self and not GameSaveManager.current_progress_path.is_empty()
+	gears_held = GameSaveManager.get_total_collected()
 	if has_node("LastExit"):
 		# The final climb replaces the standard lift entirely.
 		$ExitPlatform.queue_free()
+		# Starting this room directly in the editor previews a repaired clock.
+		if not campaign:
+			gears_held = GameSaveManager.GEARS_TO_WIND
+		$LastExit.set_gear_total(gears_held)
 		$LastExit.climbed.connect(_finish_level)
 	else:
 		EventBus.exit_animation_finished.connect(_finish_level)
 		_require_power_pickup()
 	_setup_collectables()
-	if GameSaveManager.max_level_reached >= GameSaveManager.MIDPOINT_LEVEL:
+	if gears_held >= GameSaveManager.FIRST_REPAIR:
 		background.rotate_gears()
-	FadeScreen.fade_in_finished.connect(_spawn_player, CONNECT_ONE_SHOT)
-	FadeScreen.fade_in()
+	if campaign and level_id == 1 and GameSaveManager.max_level_reached == 0 \
+			and not GameSaveManager.is_scene_seen(GameSaveManager.INTRO_TAG):
+		await CutSceneManager.play_intro(self)
+		GameSaveManager.mark_scene_seen(GameSaveManager.INTRO_TAG)
+		_spawn_player()
+	else:
+		FadeScreen.fade_in_finished.connect(_spawn_player, CONNECT_ONE_SHOT)
+		FadeScreen.fade_in()
 
 
 # An unclaimed power must never be skipped by wall-jumping past the lesson.
@@ -61,7 +86,22 @@ func _setup_collectables() -> void:
 		index += 1
 
 func _on_collectable_collected(index : int) -> void:
+	if finishing or run_mask & (1 << index):
+		return
 	run_mask |= 1 << index
+	gears_held += 1
+	if campaign and gears_held in [GameSaveManager.FIRST_REPAIR, GameSaveManager.GEARS_TO_WIND]:
+		var first := gears_held == GameSaveManager.FIRST_REPAIR
+		var tag := GameSaveManager.FIRST_REPAIR_TAG if first else GameSaveManager.SECOND_REPAIR_TAG
+		if not GameSaveManager.is_scene_seen(tag):
+			var stage := MidPointCutScene.Stage.FIRST if first else MidPointCutScene.Stage.SECOND
+			await CutSceneManager.start_cutscene(stage)
+			# Remember viewing separately. The pickup itself is provisional until the exit.
+			GameSaveManager.mark_scene_seen(tag)
+		if first:
+			background.rotate_gears()
+	if has_node("LastExit"):
+		$LastExit.set_gear_total(gears_held)
 
 func _spawn_player():
 	player = player_scene.instantiate() as PlayerFsmCustomDataLayer
@@ -74,15 +114,14 @@ func _spawn_player():
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if finishing or CutSceneManager.is_playing:
+	if finishing or get_tree().paused or CutSceneManager.is_playing:
 		return
-	if event.is_action_pressed("return"):
-		if get_tree().current_scene == self:
-			get_tree().quit()
-			return
-		EventBus.level_quit_requested.emit()
-		# Prevents the action propagating to _unhandled_input of world_new and doe not show mainmenu for a moment
+	if not is_instance_valid(player) or player.player_died_received:
+		return
+	if event.is_action_pressed("pause") or event.is_action_pressed("return"):
 		get_viewport().set_input_as_handled()
+		add_child(PAUSE_MENU.instantiate())
+
 
 func _on_player_died():
 	if finishing:
@@ -96,25 +135,42 @@ func _on_player_died():
 func _finish_level() -> void:
 	if finishing or CutSceneManager.is_playing:
 		return
-	finishing = true
-	var campaign := get_tree().current_scene != self and not GameSaveManager.current_progress_path.is_empty()
-	if campaign:
-		GameSaveManager.commit_level_collectables(level_id, run_mask)
-		if level_id > GameSaveManager.max_level_reached:
-			GameSaveManager.save_progress(level_id)
-	var midpoint := level_id == GameSaveManager.MIDPOINT_LEVEL
 	var finale := level_id == GameSaveManager.MAX_NUM_OF_LEVELS and has_node("LastExit")
-	if finale or (midpoint and not GameSaveManager.is_scene_seen(GameSaveManager.MID_SCENE_SEEN_TAG)):
-		# Finish the physics callback before moving the character into the clock.
-		await get_tree().process_frame
-		await CutSceneManager.start_cutscene(midpoint, player if finale else null)
-		if campaign:
-			var tag := GameSaveManager.MID_SCENE_SEEN_TAG if midpoint else GameSaveManager.END_SCENE_SEEN_TAG
-			GameSaveManager.mark_scene_seen(tag)
-	if campaign:
-		EventBus.level_return_to_map.emit(level_id)
-	else:
+	if finale and (not $LastExit.unlocked or gears_held < GameSaveManager.GEARS_TO_WIND):
+		return
+	finishing = true
+	GameSaveManager.save_stats_progress()
+	var main_menu := false
+	if finale:
+		# The winding action is the successful exit, even with 120 gears.
+		main_menu = await CutSceneManager.start_cutscene(MidPointCutScene.Stage.WIND)
+	elif campaign:
+		_save_exit()
+		if gears_held == GameSaveManager.TOTAL_COLLECTABLES and GameSaveManager.is_scene_seen(GameSaveManager.CLOCK_WOUND_TAG) and not GameSaveManager.is_scene_seen(GameSaveManager.MASTERY_TAG):
+			GameSaveManager.mark_scene_seen(GameSaveManager.MASTERY_TAG)
+			main_menu = await CutSceneManager.start_cutscene(MidPointCutScene.Stage.MASTERY)
+	if not campaign:
 		get_tree().call_deferred("reload_current_scene")
+	elif main_menu:
+		EventBus.ending_menu_requested.emit()
+	else:
+		EventBus.level_return_to_map.emit(level_id)
+
+
+func on_clock_wound() -> void:
+	if not campaign:
+		return
+	_save_exit()
+	GameSaveManager.mark_scene_seen(GameSaveManager.CLOCK_WOUND_TAG)
+	if gears_held == GameSaveManager.TOTAL_COLLECTABLES:
+		GameSaveManager.mark_scene_seen(GameSaveManager.MASTERY_TAG)
+
+
+func _save_exit() -> void:
+	GameSession.level_completed = true
+	GameSaveManager.commit_level_collectables(level_id, run_mask)
+	if level_id > GameSaveManager.max_level_reached:
+		GameSaveManager.save_progress(level_id)
 
 
 func get_camera() -> Camera2D:

@@ -24,6 +24,7 @@ func _set_selected(active: bool) -> void:
 
 func fill_data(data: Dictionary) -> void:
 	empty = data.is_empty()
+	%GoldBadge.visible = data.get("mastery", false)
 	%Saved.visible = not empty
 	%Empty.visible = empty
 	if empty:

@@ -28,7 +28,10 @@ func Physics_Update(delta):
 
 	time_left -= delta
 	player.velocity = Vector2(player.dash_speed * dash_direction, 0.0)
+	var on_floor: bool = player.is_on_floor()
 	player.move_and_slide()
+	if on_floor and not player.is_on_floor():
+		player.coyote_timer.start(player.coyote_timeout)
 
 	if player.is_on_wall() and player.get_can_grab() and \
 			(player.get_walkable_wall_side() != player.WallSide.NONE or \

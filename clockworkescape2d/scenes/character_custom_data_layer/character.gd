@@ -17,6 +17,8 @@ class_name PlayerFsmCustomDataLayer
 
 signal player_died
 
+var golden_trail: CPUParticles2D
+
 @export var move_speed : float = 300.0
 var debug_dash : bool = false
 var debug_double_jump : bool = false
@@ -53,13 +55,10 @@ var debug_double_jump : bool = false
 @onready var point_light_2d: PointLight2D = $PointLight2D
 
 enum animations {RUN_LEFT, RUN_RIGHT, JUMP, IDLE, DIE, SPAWN}
-enum JumpKind {NORMAL, WALL}
-var jump_kind : JumpKind = JumpKind.NORMAL
 
 var gravity : float = 0.0
 var jump_buffer : bool = false
 var jump_count : int = 0
-var can_coyote_jump : bool = false
 var can_wall_coyote_jump : bool = false
 var is_movable : bool = false
 var coil_push_active : bool = false
@@ -97,9 +96,9 @@ func _unhandled_input(event):
 			apply_abilities()
 			print("DEBUG double jump: ", debug_double_jump)
 	if OS.is_debug_build() and event.is_action_pressed("ui_debug_1"):
-		CutSceneManager.start_cutscene(true)
+		CutSceneManager.start_cutscene(MidPointCutScene.Stage.FIRST)
 	if OS.is_debug_build() and event.is_action_pressed("ui_debug_2"):
-		CutSceneManager.start_cutscene(false)
+		CutSceneManager.start_cutscene(MidPointCutScene.Stage.SECOND)
 
 func apply_abilities() -> void:
 	var debug : bool = OS.is_debug_build()
@@ -127,9 +126,22 @@ func _ready() -> void:
 	update_animation(animations.SPAWN)		#TODO Ins den spawn state schieben
 	jump_velocity = -(sqrt(2 * jump_gravity * jump_height))
 	wall_jump_velocity = jump_velocity
+	if GameSaveManager.is_scene_seen(GameSaveManager.MASTERY_TAG):
+		gear_with_animation.material = preload("res://scenes/character_custom_data_layer/golden_gear.tres")
+		golden_trail = preload("res://scenes/character_custom_data_layer/golden_trail.tscn").instantiate()
+		add_child(golden_trail)
+		fsm.fsm_state_changed.connect(_on_golden_state)
 	fsm.start()
 
+func _on_golden_state(state: String) -> void:
+	if state in ["jumpstate", "dashstate"]:
+		golden_trail.get_node("Burst").restart()
+	elif state == "diestate":
+		gear_with_animation.material = null
+
 func _process(delta: float) -> void:
+	if golden_trail:
+		golden_trail.emitting = not player_died_received and velocity.length_squared() > 900.0
 	dash_cooldown_left = max(dash_cooldown_left - delta, 0.0)
 	# Debug.print_value("State: ", fsm.current_state)
 	# ruecksetzen wenn keine berüehrung mehr vorhanden
@@ -144,6 +156,12 @@ func apply_gravity(new_gravity : float, delta : float):
 
 func can_start_dash() -> bool:
 	return dash_enabled and dash_available and dash_cooldown_left <= 0.0 and is_movable
+
+func reset_ground_moves() -> void:
+	coyote_timer.stop()
+	jump_count = max_jump_count
+	wall_jump_count = wall_jump_count_max
+	reset_dash()
 
 func reset_dash():
 	dash_available = true
@@ -280,7 +298,9 @@ func _on_jump_buffer_timeout() -> void:
 	jump_buffer = false
 
 func _on_coyote_timer_timeout() -> void:
-	can_coyote_jump = false
+	# Running off a ledge spends the ground jump once the grace period ends.
+	# Jumping, landing or grabbing a wall cancels this timer first.
+	jump_count = mini(jump_count, max_jump_count - 1)
 
 func _on_wall_jump_coyote_timer_timeout() -> void:
 	can_wall_coyote_jump = false

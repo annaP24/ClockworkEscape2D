@@ -1,18 +1,36 @@
 [gd_scene format=3 uid="uid://bdp3bl0nscswn"]
 
-[ext_resource type="Texture2D" uid="uid://da3iqiob0ca7c" path="res://scenes/game/end_scene/assets/key.png" id="1_e87i6"]
+[ext_resource type="Texture2D" path="res://scenes/game/end_scene/assets/key_warm_brass.png" id="1_e87i6"]
 [ext_resource type="Script" uid="uid://dugoyc6d466y" path="res://scenes/game/end_scene/key.gd" id="1_jsdco"]
 
+[sub_resource type="Shader" id="key_size"]
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+// Match the winding scene's unshaded brass. Only normalize the sprite size
+// so the pickup also fits after a full-resolution texture import.
+void vertex() {
+	VERTEX = (UV - 0.5) * vec2(512.0, 189.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="gold"]
+shader = SubResource("key_size")
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_03acl"]
-size = Vector2(106, 402)
+size = Vector2(212, 408)
 
 [node name="Key" type="Node2D" unique_id=768095985]
+z_index = 9
 scale = Vector2(0.165, 0.165)
 script = ExtResource("1_jsdco")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=45672252]
+self_modulate = Color(1.25, 1.21, 1.08, 1)
+material = SubResource("gold")
+texture_filter = 4
 position = Vector2(6.0606055, -236.36362)
-rotation = -1.5707964
+rotation = 1.05
 texture = ExtResource("1_e87i6")
 
 [node name="DetectionArea" type="Area2D" parent="." unique_id=2030681974]

@@ -2,11 +2,8 @@ extends FsmNodeState
 
 func Enter(player_node):
 	super(player_node)
-	player.jump_count = player.max_jump_count
-	player.wall_jump_count = player.wall_jump_count_max
-	player.can_coyote_jump = true
 	player.is_player_moving = false
-	player.reset_dash()
+	player.reset_ground_moves()
 	player.set_can_grab(true)
 	player.update_animation(player.animations.IDLE)
 
@@ -21,7 +18,6 @@ func Physics_Update(_delta):
 
 	# Platform may disappear underneath the player while idle
 	if !player.is_on_floor():
-		player.jump_count = 0
 		# Short window to still jump after the platform disappeared
 		player.coyote_timer.start(player.idle_fall_coyote_timeout)
 		change_state("FallState")

@@ -35,6 +35,7 @@ signal world_update_data
 # ========== LEVEL CONTROL SIGNALS ==========
 ## Emitted when player requests to quit current level
 signal level_quit_requested
+signal ending_menu_requested
 ## Emitted when player requests to restart level
 signal level_restart_requested
 ## Emitted when player returns to world map (includes level_id)

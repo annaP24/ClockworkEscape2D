@@ -126,8 +126,8 @@ enabled = false
 zoom = Vector2(0.65, 0.65)
 
 [node name="Bg_E4" type="Sprite2D" parent="." unique_id=747142450]
-position = Vector2(985, 638.5)
-scale = Vector2(1.55, 1.5406059)
+position = Vector2(992, 624)
+scale = Vector2(1.68, 1.68)
 texture = ExtResource("1_ictjh")
 
 [node name="Bg_E3" type="Sprite2D" parent="." unique_id=1408402987]

@@ -8,7 +8,6 @@ const TOTAL_LEVELS := GameSaveManager.MAX_NUM_OF_LEVELS
 const TOTAL_PAGES := ceili(float(TOTAL_LEVELS) / LEVELS_PER_PAGE)
 const PAGE_STEP := 32.0
 const PAGE_ROW := Vector2(640, 665)
-const TYPEFACE := preload("res://scenes/game/assets/Bangers-Regular.ttf")
 
 @onready var levels_root: Node2D = %Levels
 @onready var left_button: TextureButton = %ButtonLeft
@@ -23,6 +22,8 @@ var current_page := 0
 var all_levels: Array = []
 var is_transitioning := false
 var initial_levels_position := Vector2.ZERO
+var gears_to_unlock := 0
+var requirement_tween: Tween
 
 func _ready() -> void:
 	_collect_levels()
@@ -31,9 +32,10 @@ func _ready() -> void:
 		GameSaveManager.set_level_paths()
 	_connect_nav_buttons()
 	var unlocked := clampi(GameSaveManager.load_progress() + 1, 1, TOTAL_LEVELS)
+	gears_to_unlock = GameSaveManager.gears_needed_to_enter_final()
 	var next_level_id := unlocked
 	if GameSession.current_level_id > 0:
-		next_level_id = mini(GameSession.current_level_id + 1, unlocked)
+		next_level_id = mini(GameSession.current_level_id + int(GameSession.level_completed), unlocked)
 	current_page = (next_level_id - 1) / LEVELS_PER_PAGE
 	unlock_levels()
 	_focus_edge_level(1)
@@ -124,6 +126,7 @@ func _animate_page_transition(direction: int) -> void:
 		)
 
 func _apply_page() -> void:
+	%GearRequirement.hide()
 	queue_redraw()
 	var max_level_unlocked: int = min(
 		GameSaveManager.max_level_reached + 1,
@@ -151,10 +154,32 @@ func _apply_page() -> void:
 			continue
 		level.parent = self
 		level.is_unlocked = actual_level_id <= max_level_unlocked and ResourceLoader.exists(GameSaveManager.all_level_paths[actual_level_id - 1])
+		level.gear_locked = actual_level_id == TOTAL_LEVELS and level.is_unlocked and gears_to_unlock > 0
+		if level.gear_locked:
+			level.is_unlocked = false
 		level.update_id(actual_level_id)
 		level.set_highlight(level == current_focused_level)
 		if !level.level_selected.is_connected(_on_level_selected):
 			level.level_selected.connect(_on_level_selected)
+			level.locked_pressed.connect(_show_requirement)
+
+func _show_requirement(level_id: int) -> void:
+	if level_id != TOTAL_LEVELS or gears_to_unlock == 0:
+		return
+	var hint: Label = %GearRequirement
+	var count := "1 more gear" if gears_to_unlock == 1 else "%d more gears" % gears_to_unlock
+	var inside := GameSaveManager.GEARS_PER_LEVEL - GameSaveManager.get_collected_count_for_level(TOTAL_LEVELS)
+	hint.text = "%d gears needed to wind the clock    •    Find %s to enter" % [GameSaveManager.GEARS_TO_WIND, count]
+	if inside > 0:
+		hint.text += "    •    %d inside" % inside
+	if requirement_tween:
+		requirement_tween.kill()
+	hint.show()
+	hint.modulate.a = 1.0
+	requirement_tween = create_tween()
+	requirement_tween.tween_interval(4.0)
+	requirement_tween.tween_property(hint, "modulate:a", 0.0, 0.25)
+	requirement_tween.tween_callback(hint.hide)
 
 func _update_page_buttons() -> void:
 	var can_go_left = current_page > 0 and !is_transitioning
@@ -200,7 +225,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_change_page(page - current_page)
 			get_viewport().set_input_as_handled()
 			return
-	if event.is_action_pressed("select_level") and current_focused_level != null:
+	if (event.is_action_pressed("select_level") or event.is_action_pressed("ui_accept")) and current_focused_level != null:
 		current_focused_level.trigger_button()
 		get_viewport().set_input_as_handled()
 		return
@@ -224,7 +249,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _focus_level(level: Node) -> void:
-	if !level.is_unlocked or level == current_focused_level:
+	if not (level.is_unlocked or level.gear_locked) or level == current_focused_level:
 		return
 	if current_focused_level:
 		current_focused_level.set_highlight(false)
@@ -247,7 +272,7 @@ func _navigate_horizontal(direction: int) -> void:
 	var next_index = index + direction
 	if next_index >= 0 and next_index < visible_levels.size():
 		var next_level: Node = visible_levels[next_index]
-		if next_level.is_unlocked:
+		if next_level.is_unlocked or next_level.gear_locked:
 			_focus_level(next_level)
 		else:
 			_change_page(direction)
@@ -260,7 +285,7 @@ func _focus_edge_level(direction: int) -> void:
 	if direction < 0:
 		visible_levels.reverse()
 	for level in visible_levels:
-		if level.is_unlocked:
+		if level.is_unlocked or level.gear_locked:
 			_focus_level(level)
 			return
 	current_focused_level = null
@@ -276,6 +301,9 @@ func _get_visible_levels() -> Array:
 
 func _on_level_selected(level_id: int) -> void:
 	if is_transitioning or level_id < 1 or level_id > mini(TOTAL_LEVELS, GameSaveManager.max_level_reached + 1):
+		return
+	if level_id == TOTAL_LEVELS and gears_to_unlock > 0:
+		_show_requirement(level_id)
 		return
 	GameSaveManager.current_level = level_id - 1
 	GameSaveManager.current_level_id = level_id
@@ -313,10 +341,6 @@ func _draw() -> void:
 		draw_circle(pin, 4, brass, true, -1, true)
 		draw_circle(pin - Vector2.ONE, 2, gold, true, -1, true)
 
-	var first := current_page * LEVELS_PER_PAGE + 1
-	var caption := "%02d - %02d   /   %02d" % [first, mini(first + LEVELS_PER_PAGE - 1, TOTAL_LEVELS), TOTAL_LEVELS]
-	draw_string(TYPEFACE, Vector2(440, 640), caption, HORIZONTAL_ALIGNMENT_CENTER, 400, 26, shadow)
-	draw_string(TYPEFACE, Vector2(440, 638), caption, HORIZONTAL_ALIGNMENT_CENTER, 400, 26, gold)
 	var spacing := PAGE_STEP
 	var left := PAGE_ROW - Vector2((TOTAL_PAGES - 1) * spacing / 2.0, 0)
 	var right := left + Vector2((TOTAL_PAGES - 1) * spacing, 0)
