@@ -30,7 +30,7 @@ fill_from = Vector2(0.5156695, 0.4985755)
 fill_to = Vector2(0.86609685, 0.13960114)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rqmy3"]
-size = Vector2(62, 678.5)
+size = Vector2(24, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gbh5h"]
 size = Vector2(47, 621)
@@ -39,6 +39,7 @@ size = Vector2(47, 621)
 script = ExtResource("1_rqmy3")
 
 [node name="Platform" type="AnimatableBody2D" parent="." unique_id=74958871]
+sync_to_physics = false
 collision_layer = 16
 collision_mask = 16
 
@@ -75,13 +76,11 @@ collision_layer = 0
 
 [node name="ExitAreaCollision" type="CollisionShape2D" parent="ExitArea" unique_id=163874187]
 visible = false
-position = Vector2(0, -196.75)
+position = Vector2(0, -11)
 shape = SubResource("RectangleShape2D_rqmy3")
 
 [node name="ActivationTimer" type="Timer" parent="." unique_id=1634254042]
-one_shot = true
-
-[node name="EndTimer" type="Timer" parent="." unique_id=1513816156]
+process_callback = 0
 one_shot = true
 
 [node name="NoFallArea" type="StaticBody2D" parent="." unique_id=657656915]
@@ -96,4 +95,3 @@ shape = SubResource("RectangleShape2D_gbh5h")
 [connection signal="body_entered" from="ExitArea" to="." method="_on_exit_area_body_entered"]
 [connection signal="body_exited" from="ExitArea" to="." method="_on_exit_area_body_exited"]
 [connection signal="timeout" from="ActivationTimer" to="." method="_on_activation_timer_timeout"]
-[connection signal="timeout" from="EndTimer" to="." method="_on_end_timer_timeout"]

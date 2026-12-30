@@ -1,89 +1,70 @@
-# @tool
 extends Node2D
+## Board on solid footing. Once the exit commits, the deck and gear travel together.
 
-# --------Variables-----------------------------------------------------------
-@export var move_range : float = 3*64.0
+@export var move_range := 3 * 64.0
+
+const BOARDING_DELAY := 0.5
+const MOVE_SPEED := 300.0
+const ARRIVAL_DELAY := 0.3
+
 @onready var sprite_arrow: Sprite2D = $SpriteArrow
-@onready var activationimer: Timer = $ActivationTimer
 @onready var platform: AnimatableBody2D = $Platform
-@onready var end_timer: Timer = $EndTimer
+@onready var boarding_spot: CollisionShape2D = $ExitArea/ExitAreaCollision
+@onready var activation_timer: Timer = $ActivationTimer
 
-enum State {MOVE_UP, MOVE_DOWN, IDLE}
-const POSITION_THRESHOLD : float = 2.0
+var player: PlayerFsmCustomDataLayer
+var departing := false
 
-var activation_timeout : float = 0.5
-var end_timeout : float = 0.3
-var start_arrow_pos : Vector2 = Vector2.ZERO
-var move_speed : float = 300.0
-var current_state : State = State.IDLE
-var is_player_on_platform : bool = false
-var platform_init_pos : Vector2 = Vector2.ZERO
-var current_target : Vector2 = Vector2.ZERO
-var end_position : Vector2 = Vector2.ZERO
-var init_position : Vector2 = Vector2.ZERO
-var player : PlayerFsmCustomDataLayer
 
-# --------Functions-----------------------------------------------------------
 func _ready() -> void:
-	start_arrow_pos = sprite_arrow.position
-	init_position = platform.position
-	var offset : Vector2 = Vector2.ZERO
+	var start := sprite_arrow.position
+	var tween := create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(sprite_arrow, "position", start + Vector2.UP * 15.0, 1.5)
+	tween.tween_property(sprite_arrow, "position", start, 1.5)
 
-	offset = Vector2(0, move_range * -1)
 
-	end_position = init_position + offset
-	current_target = end_position
-	_move_arrow()
-
-func _physics_process(delta: float) -> void:
-	match current_state:
-		State.MOVE_UP:
-			current_target = end_position
-			_move_platform(delta)
-		State.MOVE_DOWN:
-			current_target = init_position
-			_move_platform(delta)
-
-func _move_arrow():
-	var tween = create_tween()
-	tween.set_loops()
-	tween.tween_property(sprite_arrow, "position", start_arrow_pos - Vector2(0,15), 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(sprite_arrow, "position", start_arrow_pos, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
-func _move_platform(delta : float):
-	platform.position = platform.position.move_toward(current_target, move_speed * delta)
-	if current_state == State.MOVE_UP:
-		sprite_arrow.visible = false
-		if platform.position.distance_to(end_position) < POSITION_THRESHOLD and player:
-			player.turn_off_light()
-			current_state = State.IDLE
-			end_timer.start(end_timeout)
-
-	if current_state == State.MOVE_DOWN:
-		if platform.position.distance_to(init_position) < POSITION_THRESHOLD:
-			sprite_arrow.visible = true
-			current_state = State.IDLE
-
-# --------Signals-------------------------------------------------------------
 func _on_exit_area_body_entered(body: Node2D) -> void:
-	if body.is_in_group("player"):
+	if not departing and body is PlayerFsmCustomDataLayer:
 		player = body
-		is_player_on_platform = true
-		activationimer.start(activation_timeout)
 
-func _on_activation_timer_timeout() -> void:
-	if player:
-		player.set_collision_mask_value(1, false)
-		current_state = State.MOVE_UP
 
 func _on_exit_area_body_exited(body: Node2D) -> void:
-	if body.is_in_group("player"):
-		player.set_collision_mask_value(1, true)
-		player.turn_on_light()
+	if not departing and body == player:
+		activation_timer.stop()
 		player = null
-		is_player_on_platform = false
-		current_state = State.MOVE_DOWN
 
-func _on_end_timer_timeout() -> void:
-	if is_player_on_platform:
-		EventBus.exit_animation_finished.emit()
+
+func _can_board() -> bool:
+	return is_instance_valid(player) and player.is_movable and not player.player_died_received \
+		and player.is_on_floor() and player.velocity.y >= 0.0
+
+
+func _physics_process(_delta: float) -> void:
+	if departing or not player:
+		return
+	if not _can_board():
+		activation_timer.stop()
+	elif activation_timer.is_stopped():
+		activation_timer.start(BOARDING_DELAY)
+
+
+func _on_activation_timer_timeout() -> void:
+	if departing or not _can_board():
+		return
+	departing = true
+	sprite_arrow.hide()
+
+	# The player can step off until this point. During the exit animation,
+	# input, gravity and damage sensors must no longer move or hit the gear.
+	player.velocity = Vector2.ZERO
+	player.is_movable = false
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	var center := boarding_spot.global_position
+	var travel_time := move_range / MOVE_SPEED
+	var ride := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	ride.tween_property(player, "global_position", center, player.global_position.distance_to(center) / MOVE_SPEED)
+	ride.tween_property(platform, "position:y", -move_range, travel_time).as_relative()
+	ride.parallel().tween_property(player, "global_position:y", -move_range, travel_time).as_relative()
+	ride.tween_callback(player.turn_off_light)
+	ride.tween_interval(ARRIVAL_DELAY)
+	ride.tween_callback(EventBus.exit_animation_finished.emit)
