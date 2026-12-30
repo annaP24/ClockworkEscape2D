@@ -17,7 +17,8 @@ func _process(_delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	pass
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("return"):
+	if is_instance_valid(node) and not node.is_queued_for_deletion() and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
 		request_change.emit(self, "StartMenu")
 
 func _on_load_level(path_to_level: String, level_id: int) -> void:

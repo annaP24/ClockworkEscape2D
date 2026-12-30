@@ -8,6 +8,7 @@ func Enter(player_node):
 	player.coyote_timer.stop()
 	player.jump_count = maxi(0, player.jump_count - 1)
 	player.jump_buffer = false
+	player.jump_buffer_timer.stop()
 
 func Physics_Update(delta):
 	if not player.is_movable:

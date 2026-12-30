@@ -7,6 +7,10 @@ const PAGE_WIDTH := 1280.0
 const TOTAL_LEVELS := GameSaveManager.MAX_NUM_OF_LEVELS
 const TOTAL_PAGES := ceili(float(TOTAL_LEVELS) / LEVELS_PER_PAGE)
 const PAGE_STEP := 32.0
+const STICK_PRESS := 0.55
+const STICK_RELEASE := 0.30
+const REPEAT_DELAY := 0.42
+const REPEAT_INTERVAL := 0.16
 const PAGE_ROW := Vector2(640, 665)
 
 @onready var levels_root: Node2D = %Levels
@@ -24,6 +28,8 @@ var is_transitioning := false
 var initial_levels_position := Vector2.ZERO
 var gears_to_unlock := 0
 var requirement_tween: Tween
+var stick_direction := 0
+var repeat_left := 0.0
 
 func _ready() -> void:
 	_collect_levels()
@@ -212,10 +218,39 @@ func focus_first_level() -> void:
 func set_joypad_connected(connected: bool) -> void:
 	is_joypad_connected = connected
 
-func _unhandled_input(event: InputEvent) -> void:
-	if !visible:
+# A single tilt sends many motion events. Step once, then repeat only on
+# a deliberate hold. Accept neutral events even while a page is sliding.
+func _move_stick(value: float) -> void:
+	if absf(value) <= STICK_RELEASE or value * stick_direction < 0.0:
+		stick_direction = 0
+	if stick_direction != 0 or absf(value) < STICK_PRESS:
 		return
-	if get_tree().paused:
+	stick_direction = 1 if value > 0.0 else -1
+	repeat_left = REPEAT_DELAY
+	_navigate_horizontal(stick_direction)
+
+
+func _process(delta: float) -> void:
+	if stick_direction == 0:
+		return
+	var action := &"ui_left" if stick_direction < 0 else &"ui_right"
+	if not is_visible_in_tree() or Input.get_action_raw_strength(action) <= STICK_RELEASE:
+		stick_direction = 0
+		return
+	if is_transitioning:
+		return
+	repeat_left -= delta
+	if repeat_left <= 0.0 and Input.is_action_pressed(action):
+		_navigate_horizontal(stick_direction)
+		repeat_left = REPEAT_INTERVAL
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or get_tree().paused:
+		return
+	if event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_X:
+		_move_stick(event.axis_value)
+		get_viewport().set_input_as_handled()
 		return
 	if is_transitioning:
 		return

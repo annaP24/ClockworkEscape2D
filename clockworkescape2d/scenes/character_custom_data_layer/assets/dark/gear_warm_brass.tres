@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dmw4x1mwsv885"]
 
-[ext_resource type="Texture2D" path="res://scenes/character_custom_data_layer/assets/dark/gear_luminous_warm_brass.png" id="35_nhlav"]
+[ext_resource type="Texture2D" uid="uid://dxb8wwt4ytfu1" path="res://scenes/character_custom_data_layer/assets/dark/gear_luminous_warm_brass.png" id="35_nhlav"]
 
 [resource]
 animations = [{

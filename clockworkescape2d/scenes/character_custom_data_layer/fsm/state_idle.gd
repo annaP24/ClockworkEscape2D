@@ -10,32 +10,32 @@ func Enter(player_node):
 func Physics_Update(_delta):
 	if not player.is_movable:
 		return
-	var inputX = get_input_x()
-	var wall_side = player.get_walkable_wall_side()
-
+	var input_x := get_input_x()
 	player.move_player_x(0.0)
 	player.move_and_slide()
 
-	# Platform may disappear underneath the player while idle
-	if !player.is_on_floor():
-		# Short window to still jump after the platform disappeared
+	# Start the grace period even if a platform disappears on a dash press.
+	if not player.is_on_floor():
 		player.coyote_timer.start(player.idle_fall_coyote_timeout)
-		change_state("FallState")
-	elif try_dash():
+	if try_dash():
 		return
-	elif Input.is_action_just_pressed("jump") or \
-			(Input.is_action_pressed("jump") and player.jump_buffer):
+	if Input.is_action_just_pressed("jump") or player.jump_buffer:
 		change_state("JumpState")
-	elif inputX != 0 and wall_side == player.WallSide.NONE:
+		return
+	if not player.is_on_floor():
+		change_state("FallState")
+		return
+
+	var side := player.get_walkable_wall_side()
+	if side == player.WallSide.LEFT or side == player.WallSide.RIGHT:
+		var moving_away := (side == player.WallSide.LEFT and input_x > 0.0) \
+				or (side == player.WallSide.RIGHT and input_x < 0.0)
+		if moving_away:
+			change_state("RunState")
+		elif Input.is_action_pressed("up"):
+			change_state("WallContactState")
+	elif side == player.WallSide.DOWN:
+		if input_x != 0.0 or Input.is_action_just_pressed("down"):
+			change_state("WallContactState")
+	elif input_x != 0.0:
 		change_state("RunState")
-	elif Input.is_action_just_pressed("right") and wall_side == player.WallSide.LEFT:
-		change_state("RunState")
-	elif Input.is_action_just_pressed("left") and wall_side == player.WallSide.RIGHT:
-		change_state("RunState")
-	elif inputX != 0 and wall_side == player.WallSide.DOWN:
-		change_state("WallContactState")
-	elif (wall_side == player.WallSide.LEFT or wall_side == player.WallSide.RIGHT) and \
-			Input.is_action_just_pressed("up"):
-		change_state("WallContactState")
-	elif wall_side == player.WallSide.DOWN and Input.is_action_just_pressed("down"):
-		change_state("WallContactState")

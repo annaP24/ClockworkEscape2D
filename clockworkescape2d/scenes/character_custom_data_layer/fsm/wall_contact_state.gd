@@ -15,28 +15,19 @@ func Physics_Update(_delta):
 	if not player.is_movable:
 		return
 
-	#Move player x-axis
-	var inputX = Input.get_axis("left", "right")
-	inputX = player.normalize_movement(inputX)
-
-	# Move player y-axis
-	var inputY = Input.get_axis("up", "down")
-	inputY = player.normalize_movement(inputY)
-
 	player.move_and_slide()
 
-	if falldown_timer.is_stopped():
-		player.set_can_grab(false)
-		change_state("FallState")
-	elif Input.is_action_just_pressed("jump"):
-		player.set_can_grab(false)
-		change_state("JumpState")
-	elif Input.is_action_pressed("jump") and player.jump_buffer:
+	# The final contact tick is still a valid time to jump or start a climb.
+	var side := player.get_walkable_wall_side()
+	if Input.is_action_just_pressed("jump") or player.jump_buffer:
 		player.set_can_grab(false)
 		change_state("JumpState")
-	elif (player.get_walkable_wall_side() == player.WallSide.LEFT or player.get_walkable_wall_side() == player.WallSide.RIGHT) and inputY != 0:
+	elif (side == player.WallSide.LEFT or side == player.WallSide.RIGHT) and Input.get_axis("up", "down") != 0.0:
 		change_state("WallState")
-	elif (player.get_walkable_wall_side() == player.WallSide.UP or player.get_walkable_wall_side() == player.WallSide.DOWN) and inputX != 0:
+	elif (side == player.WallSide.UP or side == player.WallSide.DOWN) and get_input_x() != 0.0:
 		change_state("WallState")
 	elif player.get_movable_wall_side() != player.WallSide.NONE:
 		change_state("WallMovableState")
+	elif falldown_timer.is_stopped():
+		player.set_can_grab(false)
+		change_state("FallState")

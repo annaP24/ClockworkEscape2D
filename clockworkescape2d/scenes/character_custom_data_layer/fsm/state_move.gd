@@ -16,22 +16,25 @@ func Physics_Update(delta):
 	player.move_and_slide()
 	update_run_animation(inputX)
 
-	var wall_side = player.get_walkable_wall_side()
 	if Input.is_action_just_pressed("jump"):
 		change_state("JumpState")
-	elif !player.is_on_floor():
-		player.coyote_timer.start(player.coyote_timeout)
-		player.set_can_grab(false)
-		change_state("FallState")
-	elif try_dash():
 		return
-	elif inputX == 0:
+	if not player.is_on_floor():
+		player.coyote_timer.start(player.coyote_timeout)
+	if try_dash():
+		return
+	if not player.is_on_floor():
+		change_state("FallState")
+		return
+
+	var wall_side := player.get_walkable_wall_side()
+	if inputX == 0:
 		change_state("IdleState")
 	elif wall_side == player.WallSide.DOWN or wall_side == player.WallSide.UP:
 		change_state("WallContactState")
 	elif (wall_side == player.WallSide.LEFT and Input.is_action_pressed("left")) or \
 			(wall_side == player.WallSide.RIGHT and Input.is_action_pressed("right")):
-		change_state("IdleState")
+		change_state("WallContactState" if Input.is_action_pressed("up") else "IdleState")
 
 func update_run_animation(inputX : float):
 	if inputX > 0:

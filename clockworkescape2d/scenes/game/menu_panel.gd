@@ -82,9 +82,7 @@ func _button(title: String, area: Rect2) -> StandardButton:
 	return button
 
 func _input(event: InputEvent) -> void:
-	var cancel: bool = event.is_action_pressed("return") or event.is_action_pressed("ui_cancel") or (
-		event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)
-	if cancel:
+	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		if playback:
 			_finish_replay()

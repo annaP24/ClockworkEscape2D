@@ -112,8 +112,7 @@ func _go_back() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	var pad_back: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
-	if pad_back or event.is_action_pressed("return") or event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		if _confirm_popup:
 			_confirm_popup.cancel()

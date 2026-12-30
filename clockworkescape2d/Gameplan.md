@@ -51,3 +51,5 @@ The campaign and rewards are implemented. [ARCHITECTURE.md](ARCHITECTURE.md) cov
 
 | Build and input | Level and gears | Steps and observed result | Fix or next test | Retest |
 | --- | --- | --- | --- | --- |
+| Godot 4.7.1, simulated keyboard and controller | 2, 5, 22, 26 and 11 sampled corners | Hold Up before touching the wall, release and jump, grip again and jump again. Dash at the ledge. Jump just before landing and on touchdown. | Wall jumps and ledge dashes register. Landing restores Double Jump. Vertical direction stays locked. | 190 checks passed, including loading all 40 rooms. A full playthrough is still open. |
+| Godot 4.7.1, simulated keyboard and controller | Settings, Level Select, slots, story and pause | Tilt left from 40, hold to repeat, use both mute buttons and brightness reset, then cancel out of the resolution list. | One tilt selects 39. B, Back and Escape close the list without changing resolution. | 91 checks passed. Verify on a physical controller. |
