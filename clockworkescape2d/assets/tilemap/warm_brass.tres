@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://02mkmj3dy227" path="res://assets/tilemap/brass_plate_warm_brass.png" id="3_40ga3"]
 [ext_resource type="Texture2D" uid="uid://drrwhq5kmtair" path="res://assets/tilemap/walkable_warm_brass.png" id="5_g7p6o"]
 [ext_resource type="Texture2D" uid="uid://df07fcwngbq4p" path="res://assets/tilemap/sords_warm_brass.png" id="5_ynct0"]
+[ext_resource type="Shader" uid="uid://cmcwubhgcw0m3" path="res://assets/tilemap/rail_steel.gdshader" id="6_steel"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g7p6o"]
 texture = ExtResource("5_ynct0")
@@ -210,61 +211,76 @@ polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_uqgjy"]
 polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_RailSteel"]
+shader = ExtResource("6_steel")
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ynct0"]
 texture = ExtResource("5_g7p6o")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
+0:0/0/material = SubResource("ShaderMaterial_RailSteel")
 0:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_1vve2")
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 0:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, -12.9829, -11.854, -11.2895, -12.9829, 32, -32, 32)
 0:0/0/custom_data_0 = "walkable"
 2:0/0 = 0
+2:0/0/material = SubResource("ShaderMaterial_RailSteel")
 2:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_4vntt")
 2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 2:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(32, -11.2895, -32, -12.4184, -32, -32, 32, -32)
 2:0/0/custom_data_0 = "walkable"
 4:0/0 = 0
+4:0/0/material = SubResource("ShaderMaterial_RailSteel")
 4:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_7wjjj")
 4:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 4:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(12.9829, 32, 12.4184, -12.4184, -32, -12.4184, -32, -32, 32, -32, 32, 32)
 4:0/0/custom_data_0 = "walkable"
 6:0/0 = 0
+6:0/0/material = SubResource("ShaderMaterial_RailSteel")
 6:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_osutr")
 6:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 6:0/0/custom_data_0 = "basic"
 8:0/0 = 0
+8:0/0/material = SubResource("ShaderMaterial_RailSteel")
 8:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_r4lpt")
 8:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -14.394085, 32, -14.958561, 15.240791, -32, 14.676323)
 8:0/0/custom_data_0 = "basic"
 8:2/0 = 0
+8:2/0/material = SubResource("ShaderMaterial_RailSteel")
 8:2/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_uqgjy")
 8:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 8:2/0/custom_data_0 = "basic"
 6:2/0 = 0
+6:2/0/material = SubResource("ShaderMaterial_RailSteel")
 6:2/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_bc8pi")
 6:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 6:2/0/custom_data_0 = "basic"
 4:2/0 = 0
+4:2/0/material = SubResource("ShaderMaterial_RailSteel")
 4:2/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_jqu2d")
 4:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 4:2/0/physics_layer_1/polygon_0/points = PackedVector2Array(13.547375, -32, 32, -32, 32, 32, 13.547375, 32)
 4:2/0/custom_data_0 = "walkable"
 0:2/0 = 0
+0:2/0/material = SubResource("ShaderMaterial_RailSteel")
 0:2/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_bbft6")
 0:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 0:2/0/physics_layer_1/polygon_0/points = PackedVector2Array(-32, -32, -13.5474, -32, -12.9829, 32, -32, 32)
 0:2/0/custom_data_0 = "walkable"
 0:4/0 = 0
+0:4/0/material = SubResource("ShaderMaterial_RailSteel")
 0:4/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_ioey5")
 0:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 0:4/0/physics_layer_1/polygon_0/points = PackedVector2Array(-32, -32, -13.5474, -32, -14.1118, 16.9342, 32, 16.9342, 32, 32, -32, 32)
 0:4/0/custom_data_0 = "walkable"
 2:4/0 = 0
+2:4/0/material = SubResource("ShaderMaterial_RailSteel")
 2:4/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_rb8uy")
 2:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 2:4/0/physics_layer_1/polygon_0/points = PackedVector2Array(-32, 14.1118, 32, 12.4184, 32, 32, -32, 32)
 2:4/0/custom_data_0 = "walkable"
 4:4/0 = 0
+4:4/0/material = SubResource("ShaderMaterial_RailSteel")
 4:4/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_ug1pp")
 4:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 4:4/0/physics_layer_1/polygon_0/points = PackedVector2Array(-32, 14.1118, 14.6763, 15.2408, 15.2408, -32, 32, -32, 32, 32, -32, 32)
