@@ -2,6 +2,8 @@ extends Node2D
 class_name Level
 
 const PAUSE_MENU := preload("res://scenes/game/pause_menu.tscn")
+const LEVEL_AUDIO := preload("res://scenes/levels/level_audio.gd")
+var room_audio: LEVEL_AUDIO
 
 @export var level_id : int
 @onready var collectable_scene = preload("res://scenes/collectables/collectable.tscn")
@@ -15,6 +17,7 @@ var player : PlayerFsmCustomDataLayer
 var run_mask : int = 0
 var campaign := false
 var gears_held := 0
+var pending_repair := 0
 
 func _enter_tree() -> void:
 	# F6 bypasses the campaign loader. Set the room before pickups check their powers.
@@ -26,6 +29,8 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	set_physics_process(false)
+	get_window().focus_exited.connect(_pause_on_focus_loss)
 	camera_2d = %Camera2D
 	campaign = get_tree().current_scene != self and not GameSaveManager.current_progress_path.is_empty()
 	gears_held = GameSaveManager.get_total_collected()
@@ -91,26 +96,59 @@ func _on_collectable_collected(index : int) -> void:
 	run_mask |= 1 << index
 	gears_held += 1
 	if campaign and gears_held in [GameSaveManager.FIRST_REPAIR, GameSaveManager.GEARS_TO_WIND]:
-		var first := gears_held == GameSaveManager.FIRST_REPAIR
-		var tag := GameSaveManager.FIRST_REPAIR_TAG if first else GameSaveManager.SECOND_REPAIR_TAG
-		if not GameSaveManager.is_scene_seen(tag):
-			var stage := MidPointCutScene.Stage.FIRST if first else MidPointCutScene.Stage.SECOND
-			await CutSceneManager.start_cutscene(stage)
-			# Remember viewing separately. The pickup itself is provisional until the exit.
-			GameSaveManager.mark_scene_seen(tag)
-		if first:
-			background.rotate_gears()
+		# Keep the threshold even if a second gear is picked up in the same jump.
+		pending_repair = gears_held
+		set_physics_process(true)
+		if has_node("LastExit"):
+			$LastExit.awaiting_landing = true
+	if pending_repair == 0 and has_node("LastExit"):
+		$LastExit.set_gear_total(gears_held)
+
+
+func _physics_process(_delta: float) -> void:
+	# The queue belongs to this attempt. Dying or quitting before landing drops it.
+	if not pending_repair or finishing or get_tree().paused or CutSceneManager.is_playing:
+		return
+	if not is_instance_valid(player) or not player.is_movable or player.player_died_received:
+		return
+	if not player.is_on_floor() or player.velocity.y < 0.0:
+		return
+	set_physics_process(false)
+	var first := pending_repair == GameSaveManager.FIRST_REPAIR
+	var tag := GameSaveManager.FIRST_REPAIR_TAG if first else GameSaveManager.SECOND_REPAIR_TAG
+	if not GameSaveManager.is_scene_seen(tag):
+		var stage := MidPointCutScene.Stage.FIRST if first else MidPointCutScene.Stage.SECOND
+		await CutSceneManager.start_cutscene(stage)
+		# Seeing the repair and saving the gears are separate. Only an exit saves gears.
+		GameSaveManager.mark_scene_seen(tag)
+	pending_repair = 0
+	room_audio.set_repair(gears_held)
+	if first:
+		background.rotate_gears()
 	if has_node("LastExit"):
+		$LastExit.awaiting_landing = false
 		$LastExit.set_gear_total(gears_held)
 
 func _spawn_player():
 	player = player_scene.instantiate() as PlayerFsmCustomDataLayer
 	player.position = spawn_marker.position
 	add_child(player)
+	room_audio = LEVEL_AUDIO.new()
+	add_child(room_audio)
+	room_audio.begin(player, gears_held)
 	player.player_died.connect(_on_player_died)
 	if has_node("TutorialController"):
 		var tutorial_controller = get_node("TutorialController") as Node
 		tutorial_controller.player = player
+
+
+func _pause_on_focus_loss() -> void:
+	if not is_inside_tree() or is_queued_for_deletion() or AudioManager.quitting:
+		return
+	if get_tree().paused or CutSceneManager.is_playing or finishing:
+		return
+	if is_instance_valid(player) and player.is_movable and not player.player_died_received:
+		add_child(PAUSE_MENU.instantiate())
 
 
 func _unhandled_input(event: InputEvent) -> void:

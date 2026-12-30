@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bymnpebrbbpjp" path="res://scenes/platforms/dissapearing_platform/dissapearing_platform.tscn" id="3_4cpse"]
 [ext_resource type="PackedScene" uid="uid://ddt76rnhhboub" path="res://scenes/platforms/moving_platform/platform_move.tscn" id="4_obqg4"]
 [ext_resource type="PackedScene" uid="uid://phl4klxt2yja" path="res://scenes/decoration/web/spider_web_quarter.tscn" id="5_aa63t"]
+[ext_resource type="PackedScene" uid="uid://bplsendp5hnvw" path="res://scenes/obstacles/spikes/spikes.tscn" id="5_ifpr1"]
 [ext_resource type="PackedScene" uid="uid://3vn5xl5f5fkl" path="res://scenes/decoration/chain/chain_ui.tscn" id="6_ug7oc"]
 [ext_resource type="Script" uid="uid://du1gwvl1v4htj" path="res://scenes/game/tutorials/tutorial_t1.gd" id="7_chbwm"]
 [ext_resource type="PackedScene" uid="uid://b6vqf7vxurfts" path="res://scenes/game/tutorial_arrow/tutorial_arrow.tscn" id="8_yk1n5"]
@@ -14,6 +15,9 @@ size = Vector2(147, 254)
 
 [sub_resource type="RectangleShape2D" id="Break"]
 size = Vector2(400, 390)
+
+[sub_resource type="RectangleShape2D" id="SpikeJump"]
+size = Vector2(496, 704)
 
 [node name="Level_t1" unique_id=575594771 instance=ExtResource("1_chbwm")]
 level_id = 1
@@ -47,6 +51,15 @@ position = Vector2(816, 800)
 is_moving = true
 is_start_right = true
 move_range = 112.0
+
+[node name="Spikes" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="0" unique_id=344753760 instance=ExtResource("5_ifpr1")]
+position = Vector2(1632, 864)
+
+[node name="Spikes2" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="1" unique_id=948949343 instance=ExtResource("5_ifpr1")]
+position = Vector2(1696, 864)
+
+[node name="Spikes3" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="2" unique_id=1956021127 instance=ExtResource("5_ifpr1")]
+position = Vector2(1760, 864)
 
 [node name="ExitPlatform" parent="." index="9" unique_id=1776802071]
 position = Vector2(1952, 736)
@@ -87,3 +100,16 @@ collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TutorialManager/BreakArea" index="0" unique_id=1301386226]
 shape = SubResource("Break")
+
+[node name="SpikeJumpArea" type="Area2D" parent="TutorialManager" index="2"]
+unique_name_in_owner = true
+position = Vector2(1544, 416)
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TutorialManager/SpikeJumpArea" index="0"]
+shape = SubResource("SpikeJump")
+
+[node name="Guide" parent="TutorialManager/SpikeJumpArea" index="1" instance=ExtResource("8_yk1n5")]
+position = Vector2(0, 60)
+target = Vector2(288, 252)
+jump_peak = Vector2(132, -184)

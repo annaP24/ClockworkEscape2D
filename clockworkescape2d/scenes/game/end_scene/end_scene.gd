@@ -91,7 +91,7 @@ func _light() -> void:
 	queue_redraw()
 
 
-func play() -> bool:
+func play(replaying := false) -> bool:
 	match stage:
 		Stage.FIRST, Stage.SECOND:
 			await _repair()
@@ -105,7 +105,7 @@ func play() -> bool:
 	add_child(curtain)
 	var ending := ESCAPE.new()
 	curtain.add_child(ending)
-	return await ending.show_results(total)
+	return await ending.show_results(total, replaying)
 
 
 func _repair() -> void:

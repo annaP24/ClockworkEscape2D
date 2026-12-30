@@ -85,4 +85,4 @@ func _close(quit_level: bool) -> void:
 	elif level.campaign:
 		EventBus.level_quit_requested.emit()
 	else:
-		get_tree().quit()
+		AudioManager.quit_game()

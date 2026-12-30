@@ -2,10 +2,8 @@
 
 [ext_resource type="Script" uid="uid://cj1st26v570eg" path="res://scenes/game/slots_menu/slots_menu.gd" id="1_k6mot"]
 [ext_resource type="Texture2D" path="res://scenes/game/level_pick/assets/clocktower_warm_brass.png" id="clocktower"]
-[ext_resource type="Texture2D" path="res://scenes/game/assets/menu_plate_warm_brass.png" id="plate"]
-[ext_resource type="Texture2D" path="res://scenes/game/assets/menu_plate_lit_warm_brass.png" id="plate_lit"]
 [ext_resource type="FontFile" path="res://scenes/game/assets/Bangers-Regular.ttf" id="brass_font"]
-[ext_resource type="PackedScene" path="res://scenes/ui/standard_button/standard_button.tscn" id="standard"]
+[ext_resource type="PackedScene" path="res://scenes/ui/standard_button/enamel_button.tscn" id="standard"]
 [ext_resource type="PackedScene" uid="uid://wbacg0o50cds" path="res://scenes/game/slots_menu/stats.tscn" id="card"]
 
 [node name="SaveSlots" type="Control" unique_id=1820339539]
@@ -98,114 +96,56 @@ slot_id = 3
 [node name="Play" parent="." instance=ExtResource("standard")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 162.0
+offset_left = 152.0
 offset_top = 648.0
-offset_right = 446.0
+offset_right = 381.0
 offset_bottom = 712.0
 focus_neighbor_left = NodePath("../BackButton")
-focus_neighbor_right = NodePath("../DeleteButton")
-focus_mode = 2
-ignore_texture_size = true
-stretch_mode = 0
-texture_normal = ExtResource("plate")
-texture_pressed = ExtResource("plate_lit")
-texture_hover = ExtResource("plate_lit")
-texture_focused = ExtResource("plate_lit")
-texture_disabled = ExtResource("plate")
-brass_plate = true
+focus_neighbor_right = NodePath("../Story")
 
 [node name="Label" parent="Play" index="0"]
-layout_mode = 1
-anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.89, 0.65, 1)
-theme_override_font_sizes/font_size = 34
 text = "PLAY"
-horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="Story" parent="." instance=ExtResource("standard")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 401.0
+offset_top = 648.0
+offset_right = 630.0
+offset_bottom = 712.0
+focus_neighbor_left = NodePath("../Play")
+focus_neighbor_right = NodePath("../DeleteButton")
+
+[node name="Label" parent="Story" index="0"]
+text = "Replay story"
 
 [node name="DeleteButton" parent="." instance=ExtResource("standard")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 498.0
+offset_left = 650.0
 offset_top = 648.0
-offset_right = 782.0
+offset_right = 879.0
 offset_bottom = 712.0
-focus_neighbor_left = NodePath("../Play")
+focus_neighbor_left = NodePath("../Story")
 focus_neighbor_right = NodePath("../BackButton")
-focus_mode = 2
-ignore_texture_size = true
-stretch_mode = 0
-texture_normal = ExtResource("plate")
-texture_pressed = ExtResource("plate_lit")
-texture_hover = ExtResource("plate_lit")
-texture_focused = ExtResource("plate_lit")
-texture_disabled = ExtResource("plate")
-brass_plate = true
 
 [node name="Label" parent="DeleteButton" index="0"]
-layout_mode = 1
-anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.89, 0.65, 1)
-theme_override_font_sizes/font_size = 34
 text = "DELETE"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="BackButton" parent="." instance=ExtResource("standard")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 834.0
+offset_left = 899.0
 offset_top = 648.0
-offset_right = 1118.0
+offset_right = 1128.0
 offset_bottom = 712.0
 focus_neighbor_left = NodePath("../DeleteButton")
 focus_neighbor_right = NodePath("../Play")
-focus_mode = 2
-ignore_texture_size = true
-stretch_mode = 0
-texture_normal = ExtResource("plate")
-texture_pressed = ExtResource("plate_lit")
-texture_hover = ExtResource("plate_lit")
-texture_focused = ExtResource("plate_lit")
-texture_disabled = ExtResource("plate")
-brass_plate = true
 
 [node name="Label" parent="BackButton" index="0"]
-layout_mode = 1
-anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.89, 0.65, 1)
-theme_override_font_sizes/font_size = 34
 text = "BACK"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [editable path="Play"]
+[editable path="Story"]
 [editable path="DeleteButton"]
 [editable path="BackButton"]

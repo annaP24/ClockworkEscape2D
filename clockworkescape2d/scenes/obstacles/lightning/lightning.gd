@@ -60,6 +60,8 @@ func _physics_process(_delta: float) -> void:
 		State.WARR:
 			sparks.visible = true
 			warrning_timer.start(warrning_time)
+			if not Engine.is_editor_hint():
+				EventBus.lightning_charging.emit(warrning_time)
 			current_state = State.DEFAULT
 		State.ON:
 			sparks.visible = false

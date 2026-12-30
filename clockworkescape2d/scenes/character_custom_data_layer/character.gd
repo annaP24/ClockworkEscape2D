@@ -17,6 +17,8 @@ class_name PlayerFsmCustomDataLayer
 
 signal player_died
 
+const GEAR_BREAK := preload("res://scenes/character_custom_data_layer/gear_break.gd")
+
 var golden_trail: CPUParticles2D
 
 @export var move_speed : float = 300.0
@@ -122,7 +124,6 @@ func _ready() -> void:
 	jump_count = max_jump_count
 	player_died_received = false
 	wall_jump_count = wall_jump_count_max
-	gear_with_animation.animation_finished.connect(_on_die_animation_finished)
 	update_animation(animations.SPAWN)		#TODO Ins den spawn state schieben
 	jump_velocity = -(sqrt(2 * jump_gravity * jump_height))
 	wall_jump_velocity = jump_velocity
@@ -136,12 +137,12 @@ func _ready() -> void:
 func _on_golden_state(state: String) -> void:
 	if state in ["jumpstate", "dashstate"]:
 		golden_trail.get_node("Burst").restart()
-	elif state == "diestate":
-		gear_with_animation.material = null
 
 func _process(delta: float) -> void:
 	if golden_trail:
 		golden_trail.emitting = not player_died_received and velocity.length_squared() > 900.0
+	if player_died_received:
+		return
 	dash_cooldown_left = max(dash_cooldown_left - delta, 0.0)
 	# Debug.print_value("State: ", fsm.current_state)
 	# ruecksetzen wenn keine berüehrung mehr vorhanden
@@ -188,8 +189,12 @@ func update_animation(new_animation : animations):
 		animations.IDLE:
 			animation_player_rotate.stop()
 		animations.DIE:
-			animation_player_rotate.stop()
-			gear_with_animation.play("break")
+			animation_player_rotate.stop(true)
+			var fragments := GEAR_BREAK.new()
+			add_child(fragments)
+			fragments.finished.connect(_on_die_animation_finished, CONNECT_ONE_SHOT)
+			fragments.play(gear_with_animation, velocity)
+			create_tween().tween_property(point_light_2d, "energy", 0.0, 0.29)
 		animations.SPAWN:
 			is_movable = true
 
@@ -212,31 +217,37 @@ func turn_on_light():
 	point_light_2d.enabled = true
 #------------------------RayCast management -----------------------------
 func get_walkable_wall_side() -> WallSide:
-	if shape_cast_2d.is_colliding():
-		# Check Slide Collisions (Active movement)
-		for coll_point in range(get_slide_collision_count()):
-			var collision_info = get_slide_collision(coll_point)
-			var collider = collision_info.get_collider()
+	if not shape_cast_2d.is_colliding():
+		return WallSide.NONE
 
-			if collider is TileMapLayer:
-				# Push position slightly in to be sure which tile map cell is it
-				var pos = collision_info.get_position() - collision_info.get_normal() * 4
-				var map_pos = collider.local_to_map(collider.to_local(pos))
-				var tile_data = collider.get_cell_tile_data(map_pos)
+	# Prefer the surface touching the wheel over the wider grab sensor.
+	var on_plain_floor := false
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var tiles := hit.get_collider() as TileMapLayer
+		if not tiles:
+			continue
+		var normal := hit.get_normal()
+		# Sample inside the tile so a point on the edge resolves to the solid cell.
+		var pos := tiles.to_local(hit.get_position() - normal * 4.0)
+		var tile := tiles.get_cell_tile_data(tiles.local_to_map(pos))
+		if not tile:
+			continue
+		if tile.get_custom_data("tile_id") == "walkable":
+			return get_wall_side_from_normal(normal)
+		if normal.is_equal_approx(Vector2.UP):
+			on_plain_floor = true
 
-				if tile_data and tile_data.get_custom_data("tile_id") == "walkable":
-					var normal = collision_info.get_normal()
-					return get_wall_side_from_normal(normal)
-	# Check ShapeCast if no "walkable" tile was detected (Idle case)
-	if shape_cast_2d.is_colliding():
-		for collision_point in range(shape_cast_2d.get_collision_count()):
-			var collider = shape_cast_2d.get_collider(collision_point)
-			if collider is TileMapLayer:
-				# Get collision normal from ShapeCast
-				var normal = shape_cast_2d.get_collision_normal(collision_point)
-				return get_wall_side_from_normal(normal)
-
+	for i in shape_cast_2d.get_collision_count():
+		if shape_cast_2d.get_collider(i) is TileMapLayer:
+			var side := get_wall_side_from_normal(shape_cast_2d.get_collision_normal(i))
+			# The sensor can still reach the last tooth behind us. Ignore
+			# that floor contact while keeping nearby walls climbable.
+			if on_plain_floor and side == WallSide.DOWN:
+				continue
+			return side
 	return WallSide.NONE
+
 
 func get_wall_direction():
 	if ray_cast_right.is_colliding():
@@ -307,10 +318,17 @@ func _on_wall_jump_coyote_timer_timeout() -> void:
 
 # -------------------- On Signal Received -------------------------------------
 func _on_comp_2d_hurtbox_hurt(_damage: Variant) -> void:
-	player_died_received = true
-	fsm.change_state(fsm.current_state, "DieState")
+	_die()
+
 
 func _on_hurt_detection_area_body_entered(_body: Node2D) -> void:
+	_die()
+
+
+func _die() -> void:
+	# Adjacent hazards can reach both damage sensors in one physics step.
+	if player_died_received:
+		return
 	is_movable = false
 	player_died_received = true
 	fsm.change_state(fsm.current_state, "DieState")

@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://cylflqif6vvyq" path="res://scenes/interactables/platform/switch_platform.tscn" id="4_k6cnd"]
 [ext_resource type="PackedScene" uid="uid://dhh2uo6hm7p47" path="res://scenes/decoration/web/spider_web_full.tscn" id="8_dvtdm"]
 [ext_resource type="PackedScene" uid="uid://bplsendp5hnvw" path="res://scenes/obstacles/spikes/spikes.tscn" id="spikes_scn"]
+[ext_resource type="Script" path="res://scenes/game/tutorials/first_wheel.gd" id="wheel_help"]
 
 [node name="Level_13" unique_id=803383242 instance=ExtResource("1_bb0v1")]
 level_id = 13
@@ -214,3 +215,6 @@ position = Vector2(1696, 1184)
 
 [node name="Spikes39" parent="Obstacles" parent_id_path=PackedInt32Array(819539281) index="39" instance=ExtResource("spikes_scn")]
 position = Vector2(1760, 1184)
+
+[node name="WheelLesson" type="Node2D" parent="."]
+script = ExtResource("wheel_help")

@@ -5,6 +5,7 @@ signal climbed
 
 var has_key := false
 var gears_missing := 0
+var awaiting_landing := false
 var unlocked := false
 var finished := false
 var hint_tween: Tween
@@ -31,34 +32,45 @@ func _on_key_collected() -> void:
 func _update_exit() -> void:
 	if unlocked:
 		return
+	if awaiting_landing:
+		_show_hint("Land on a platform to finish the repair.")
+		return
 	if gears_missing > 0:
 		var count := "1 more gear" if gears_missing == 1 else "%d more gears" % gears_missing
-		_show_hint(("Key found!   " if has_key else "") + "Find %s to wind the clock." % count)
+		if has_key:
+			_show_hint("Find %s, then climb to the clock room above." % count)
+		else:
+			_show_hint("Find %s to wind the clock." % count)
 		return
 	if has_key:
 		unlocked = true
 		$Ceiling/CollisionShape2D.set_deferred("disabled", true)
-		_show_hint("Key ready!   Climb the far right wall.")
+		_show_hint("Climb the far right wall to the clock room above.")
+		$ShaftSparks.restart()
 
 
 func _show_hint(text: String) -> void:
 	if hint_tween:
 		hint_tween.kill()
 	$Hint.text = text
-	$Hint.modulate.a = 1.0
-	hint_tween = create_tween()
+	$Hint.modulate.a = 0.0
+	hint_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	hint_tween.tween_property($Hint, "modulate:a", 1.0, 0.22)
 	hint_tween.tween_interval(3.2)
-	hint_tween.tween_property($Hint, "modulate:a", 0.0, 0.3)
+	hint_tween.tween_property($Hint, "modulate:a", 0.0, 0.45)
 
 
 func _on_body_entered(body: Node2D) -> void:
 	if finished or not body.is_in_group("player"):
 		return
-	if not has_key:
+	if awaiting_landing:
+		_show_hint("Land on a platform to finish the repair.")
+	elif not has_key:
 		_show_hint("Find the winding key first.")
 	elif gears_missing > 0:
 		_update_exit()
 	else:
 		finished = true
 		$Hint.hide()
+		$ShaftSparks.hide()
 		climbed.emit()

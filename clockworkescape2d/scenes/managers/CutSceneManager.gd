@@ -52,8 +52,9 @@ func start_cutscene(stage: MidPointCutScene.Stage) -> bool:
 		return false
 
 	is_playing = true
-	# Pausing keeps wall contacts, jump timers and moving platforms intact
-	# while the camera visits the room above a mid-air pickup.
+	if not level.finishing:
+		GameSaveManager.save_stats_progress()
+	# Freeze the landing platform and its timers while the camera visits the clock.
 	var previous_mode := level.process_mode
 	var camera_mode := camera.process_mode
 	var was_paused := get_tree().paused
@@ -106,4 +107,6 @@ func start_cutscene(stage: MidPointCutScene.Stage) -> bool:
 	level.process_mode = previous_mode
 	get_tree().paused = was_paused
 	is_playing = false
+	if not level.finishing:
+		GameSaveManager.start_play_session()
 	return main_menu

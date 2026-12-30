@@ -1,5 +1,7 @@
 @warning_ignore_start("unused_signal")
 extends Node
+
+signal lightning_charging(seconds: float)
 ## Central event bus for game-wide signal routing.
 ##
 ## Signal flow: UI/Scenes → EventBus → World orchestrator

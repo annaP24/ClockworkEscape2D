@@ -5,6 +5,7 @@ class_name StartMenu
 @onready var quit_button: TextureButton = %QuitButton
 
 func _ready() -> void:
+	AudioManager.set_clock_restored(false)
 	if GameSaveManager.is_joypad_connected:
 		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 	else:

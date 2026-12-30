@@ -32,6 +32,7 @@ func _ready() -> void:
 		GameSaveManager.set_level_paths()
 	_connect_nav_buttons()
 	var unlocked := clampi(GameSaveManager.load_progress() + 1, 1, TOTAL_LEVELS)
+	AudioManager.set_clock_restored(GameSaveManager.is_scene_seen(GameSaveManager.CLOCK_WOUND_TAG))
 	gears_to_unlock = GameSaveManager.gears_needed_to_enter_final()
 	var next_level_id := unlocked
 	if GameSession.current_level_id > 0:

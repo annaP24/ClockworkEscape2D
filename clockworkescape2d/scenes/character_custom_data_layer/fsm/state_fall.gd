@@ -32,7 +32,7 @@ func Physics_Update(delta):
 		change_state("JumpState")
 	elif player.is_on_floor():
 		squash_on_land()
-		AudioManager.play_sfx("ground_reached")
+		AudioManager.play_sfx("landing", 0.045)
 		change_state("IdleState")
 	elif player.get_can_grab() and (player.get_walkable_wall_side() != player.WallSide.NONE or \
 			player.get_movable_wall_side() != player.WallSide.NONE):

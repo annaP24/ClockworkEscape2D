@@ -17,50 +17,48 @@ func Enter(player_node):
 	if roll_direction == 0:
 		player.set_can_grab(false)
 		change_state("FallState")
-		
+
 	# Update animation
 	if roll_direction < 0:
 		player.update_animation(player.animations.RUN_RIGHT)
 	else:
 		player.update_animation(player.animations.RUN_LEFT)
 
+
 func Physics_Update(_delta):
 	if not player.is_movable:
 		return
 
-	# Normale zur Wand ermitteln
-	var col_dir
-	if player.get_collision_points().size() > 0:
-		col_dir = (player.get_collision_points()[0] - player.global_position).normalized()
-	else:
-		col_dir = Vector2.ZERO
-	# Tangente berechnen
-	var tang = Vector2(col_dir.y, -col_dir.x)
-	# ensure tangent aligns with player intent
-	# if tang.dot(player.velocity) < 0:
-	# 	tang = -tang
-	# move player
-	player.velocity =  tang * -roll_direction * player.move_speed + col_dir * tangent_coef # TODO evtl. delta hinzufügen
-	#player.velocity =  tang * -roll_direction * player.move_speed + col_dir * tangent_coef # TODO evtl. delta hinzufügen
-
+	var points := player.get_collision_points()
+	if not points.is_empty():
+		var contact: Vector2 = (points[0] - player.global_position).normalized()
+		# A trailing sensor point leans back at the end of the teeth. Follow
+		# the flat support here, but use the tangent around a real corner.
+		if player.is_on_floor() and player.get_floor_normal().is_equal_approx(Vector2.UP) \
+				and contact.y > absf(contact.x):
+			contact = Vector2.DOWN
+		var tangent := Vector2(-contact.y, contact.x) * roll_direction
+		player.velocity = tangent * player.move_speed + contact * tangent_coef
 	player.move_and_slide()
 
 	if Input.is_action_just_pressed("jump"):
 		player.set_can_grab(false)
 		change_state("JumpState")
-	elif not Input.is_action_pressed("left") and \
-			not Input.is_action_pressed("right") and \
-			not Input.is_action_pressed("up") and \
-			not Input.is_action_pressed("down"):
+		return
+
+	var holding_direction := Input.is_action_pressed("left") or Input.is_action_pressed("right") \
+			or Input.is_action_pressed("up") or Input.is_action_pressed("down")
+	if holding_direction and player.get_walkable_wall_side() != player.WallSide.NONE:
+		return
+
+	if player.is_on_floor():
+		# Carry the current speed across the seam without a landing event.
+		change_state("RunState" if get_input_x() != 0.0 else "IdleState")
+	else:
 		player.set_can_grab(false)
 		player.jump_count = 0
 		change_state("FallState")
-	elif player.get_walkable_wall_side() == player.WallSide.NONE:
-		player.set_can_grab(false)
-		player.jump_count = 0
-		change_state("FallState")
-	elif player.get_walkable_wall_side() == player.WallSide.NONE:
-		change_state("RunState")
+
 
 func get_average_wall_normal() -> Vector2:
 	var points = player.get_collision_points()

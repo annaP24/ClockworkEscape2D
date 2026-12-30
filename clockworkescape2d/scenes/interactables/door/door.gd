@@ -59,6 +59,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_switch_is_active(activated_switch: Switch):
+	if current_target != target_position and sprites.global_position != target_position:
+		AudioManager.play_sfx("gate", 0.035)
 	pin_light.set_shader_parameter("active", 1.0)
 	tracked_player = activated_switch.player
 	tracked_player_shape = tracked_player.get_node("CollisionShape2D") as CollisionShape2D if is_instance_valid(tracked_player) else null

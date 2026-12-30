@@ -6,9 +6,7 @@ const DAWN := preload("res://scenes/game/end_scene/assets/dawn.png")
 const PLAYER := preload("res://scenes/character_custom_data_layer/assets/dark/gear_luminous_warm_brass.png")
 const GOLD := preload("res://scenes/character_custom_data_layer/golden_gear.tres")
 const TYPE := preload("res://scenes/game/assets/Bangers-Regular.ttf")
-const BUTTON := preload("res://scenes/ui/standard_button/standard_button.tscn")
-const PLATE := preload("res://scenes/game/assets/menu_plate_warm_brass.png")
-const LIT_PLATE := preload("res://scenes/game/assets/menu_plate_lit_warm_brass.png")
+const BUTTON := preload("res://scenes/ui/standard_button/enamel_button.tscn")
 const GEAR := preload("res://scenes/collectables/assets/collectable_new_warm_brass.png")
 const SKULL := preload("res://scenes/game/statistics/assets/skull_warm_brass.png")
 const WATCH := preload("res://scenes/game/statistics/assets/watch_warm_brass.png")
@@ -24,12 +22,14 @@ var stats: Array[String] = []
 var hero := Sprite2D.new()
 
 
-func show_results(total: int) -> bool:
+func show_results(total: int, replaying := false) -> bool:
 	size = Vector2(1280, 830)
 	perfect = total == GameSaveManager.TOTAL_COLLECTABLES
 	stats = ["%d / %d" % [total, GameSaveManager.TOTAL_COLLECTABLES],
 		str(GameSaveManager.max_deaths_for_slot),
 		GameSaveManager.format_play_time(GameSaveManager.get_total_play_time())]
+	if replaying:
+		stats.clear()
 	hero.texture = PLAYER
 	if perfect:
 		hero.material = GOLD
@@ -41,6 +41,9 @@ func show_results(total: int) -> bool:
 	reveal.tween_property(hero, "position:x", 640.0, 1.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	reveal.tween_property(self, "lettering", 1.0, 0.48)
 	await reveal.finished
+	if replaying:
+		await get_tree().create_timer(2.5).timeout
+		return false
 	GameSaveManager.update_mouse_visibility()
 	var explore := _button("Continue exploring", 305, false)
 	var menu := _button("Main menu", 655, true)
@@ -53,22 +56,11 @@ func show_results(total: int) -> bool:
 
 func _button(text: String, x: float, main_menu: bool) -> StandardButton:
 	var button := BUTTON.instantiate() as StandardButton
-	button.brass_plate = true
-	button.texture_normal = PLATE
-	button.texture_pressed = LIT_PLATE
-	button.texture_hover = LIT_PLATE
-	button.texture_focused = LIT_PLATE
-	button.ignore_texture_size = true
-	button.stretch_mode = TextureButton.STRETCH_SCALE
 	button.position = Vector2(x, 727)
 	button.size = Vector2(320, 68)
-	button.focus_mode = Control.FOCUS_ALL
 	var label: Label = button.get_node("Label")
 	label.text = text
 	label.add_theme_font_size_override("font_size", 32)
-	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	button.pressed.connect(func(): chosen.emit(main_menu))
 	add_child(button)
 	return button
@@ -117,7 +109,7 @@ func _draw() -> void:
 	var half := TYPE.get_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, -1, 74).x * 0.5
 	if lettering > 0.9:
 		VisualsManager.draw_title_wings(self, half + 32, 542)
-	for i in 3:
+	for i in stats.size():
 		var center := 640.0 + 225.0 * (i - 1)
 		var width := TYPE.get_string_size(stats[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 35).x
 		var x := roundf(center - (54.0 + width) * 0.5)

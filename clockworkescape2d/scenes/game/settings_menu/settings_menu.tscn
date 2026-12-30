@@ -2,10 +2,8 @@
 
 [ext_resource type="Script" uid="uid://brd2wjrkjaw23" path="res://scenes/game/settings_menu/settings_menu.gd" id="1_edxcd"]
 [ext_resource type="Texture2D" path="res://scenes/game/level_pick/assets/clocktower_warm_brass.png" id="clocktower"]
-[ext_resource type="Texture2D" path="res://scenes/game/assets/menu_plate_warm_brass.png" id="plate"]
-[ext_resource type="Texture2D" path="res://scenes/game/assets/menu_plate_lit_warm_brass.png" id="plate_lit"]
 [ext_resource type="FontFile" path="res://scenes/game/assets/Bangers-Regular.ttf" id="brass_font"]
-[ext_resource type="PackedScene" path="res://scenes/ui/standard_button/standard_button.tscn" id="standard"]
+[ext_resource type="PackedScene" path="res://scenes/ui/standard_button/enamel_button.tscn" id="standard"]
 [ext_resource type="Texture2D" path="res://scenes/game/assets/slider_gear_warm_brass.png" id="handle"]
 
 [sub_resource type="StyleBoxFlat" id="Backplate"]
@@ -529,79 +527,65 @@ text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Controls" parent="." instance=ExtResource("standard")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 193.0
+offset_top = 651.0
+offset_right = 403.0
+offset_bottom = 715.0
+focus_neighbor_top = NodePath("../MenuButton")
+focus_neighbor_bottom = NodePath("../MusicSlider")
+focus_neighbor_left = NodePath("../BackButton")
+focus_neighbor_right = NodePath("../DefaultButton")
+
+[node name="Label" parent="Controls" index="0"]
+text = "Controls"
+
 [node name="DefaultButton" parent="." instance=ExtResource("standard")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 337.0
+offset_left = 421.0
 offset_top = 651.0
-offset_right = 622.0
+offset_right = 631.0
 offset_bottom = 715.0
 focus_neighbor_top = NodePath("../MenuButton")
-focus_neighbor_right = NodePath("../BackButton")
 focus_neighbor_bottom = NodePath("../MusicSlider")
-focus_mode = 2
-ignore_texture_size = true
-stretch_mode = 0
-texture_normal = ExtResource("plate")
-texture_pressed = ExtResource("plate_lit")
-texture_hover = ExtResource("plate_lit")
-texture_focused = ExtResource("plate_lit")
-brass_plate = true
+focus_neighbor_left = NodePath("../Controls")
+focus_neighbor_right = NodePath("../Credits")
 
 [node name="Label" parent="DefaultButton" index="0"]
-layout_mode = 1
-anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.89, 0.65, 1)
-theme_override_font_sizes/font_size = 33
-text = "DEFAULTS"
-horizontal_alignment = 1
-vertical_alignment = 1
+text = "Defaults"
+
+[node name="Credits" parent="." instance=ExtResource("standard")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 649.0
+offset_top = 651.0
+offset_right = 859.0
+offset_bottom = 715.0
+focus_neighbor_top = NodePath("../MenuButton")
+focus_neighbor_bottom = NodePath("../MusicSlider")
+focus_neighbor_left = NodePath("../DefaultButton")
+focus_neighbor_right = NodePath("../BackButton")
+
+[node name="Label" parent="Credits" index="0"]
+text = "Credits"
 
 [node name="BackButton" parent="." instance=ExtResource("standard")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 658.0
+offset_left = 877.0
 offset_top = 651.0
-offset_right = 943.0
+offset_right = 1087.0
 offset_bottom = 715.0
 focus_neighbor_top = NodePath("../MenuButton")
-focus_neighbor_left = NodePath("../DefaultButton")
 focus_neighbor_bottom = NodePath("../MusicSlider")
-focus_mode = 2
-ignore_texture_size = true
-stretch_mode = 0
-texture_normal = ExtResource("plate")
-texture_pressed = ExtResource("plate_lit")
-texture_hover = ExtResource("plate_lit")
-texture_focused = ExtResource("plate_lit")
-brass_plate = true
+focus_neighbor_left = NodePath("../Credits")
+focus_neighbor_right = NodePath("../Controls")
 
 [node name="Label" parent="BackButton" index="0"]
-layout_mode = 1
-anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.89, 0.65, 1)
-theme_override_font_sizes/font_size = 33
-text = "BACK"
-horizontal_alignment = 1
-vertical_alignment = 1
+text = "Back"
 
 [connection signal="value_changed" from="MusicSlider" to="." method="_on_music_slider_value_changed"]
 [connection signal="toggled" from="MusicMuteButton" to="." method="_on_music_mute_button_toggled"]
@@ -611,5 +595,7 @@ vertical_alignment = 1
 [connection signal="pressed" from="Neutral" to="." method="_on_neutral_pressed"]
 [connection signal="item_selected" from="MenuButton" to="." method="_on_menu_button_item_selected"]
 
+[editable path="Controls"]
 [editable path="DefaultButton"]
+[editable path="Credits"]
 [editable path="BackButton"]

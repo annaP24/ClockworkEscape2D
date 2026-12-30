@@ -29,6 +29,7 @@ func _on_collected() -> void:
 	# Level normally processes even when paused. Only this prompt and its
 	# burst should keep running while the player reads.
 	previous_mode = level.process_mode
+	GameSaveManager.save_stats_progress()
 	was_paused = get_tree().paused
 	showing = true
 	level.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -54,6 +55,8 @@ func _resume_level() -> void:
 		showing = false
 		level.process_mode = previous_mode
 		get_tree().paused = was_paused
+		if level.campaign and not level.is_queued_for_deletion():
+			GameSaveManager.start_play_session()
 
 func _exit_tree() -> void:
 	_resume_level()

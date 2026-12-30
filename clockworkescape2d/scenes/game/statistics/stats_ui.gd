@@ -7,6 +7,12 @@ func _ready() -> void:
 
 
 func _refresh() -> void:
+	var total := GameSaveManager.max_collected
+	var goal := GameSaveManager.GEARS_TO_WIND
+	var wound := GameSaveManager.is_scene_seen(GameSaveManager.CLOCK_WOUND_TAG)
+	%Clock.set_progress(total, wound)
+	$ClockCaption.text = "Clock" if wound else "Repair"
+	%ClockValue.text = "Restored" if wound else "%d / %d" % [mini(total, goal), goal]
 	%LevelsLabel.text = "%d / %d" % [GameSaveManager.max_level_reached, GameSaveManager.MAX_NUM_OF_LEVELS]
 	%ScoreLabel.text = "%d / %d" % [GameSaveManager.max_collected, GameSaveManager.TOTAL_COLLECTABLES]
 	%DeathsLabel.text = str(GameSaveManager.max_deaths_for_slot)

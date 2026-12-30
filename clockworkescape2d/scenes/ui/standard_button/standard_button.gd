@@ -1,53 +1,63 @@
 extends TextureButton
 class_name StandardButton
 
-## Matte brass plates use dark lettering on focus and cream lettering at rest.
-@export var brass_plate := false
+const EnamelPlate := preload("res://scenes/ui/standard_button/enamel_plate.gd")
 
-var is_toggled : bool = false
-var normal_scale : Vector2 = Vector2(1.0, 1.0)
+# Only rectangular actions have this child. Level Select uses its own arrow textures.
+@onready var enamel := get_node_or_null("Enamel") as EnamelPlate
+@onready var label: Label = $Label
+
+var is_toggled := false
+var normal_scale := Vector2.ONE
+
 
 func _ready() -> void:
 	normal_scale = scale
-	if brass_plate:
-		_set_plate_label(has_focus())
+	if enamel:
+		_set_enamel_focus(has_focus())
+		button_down.connect(_set_pressed_offset.bind(2.0))
+		button_up.connect(_set_pressed_offset.bind(0.0))
 
 
-func _set_plate_label(active: bool) -> void:
-	var label: Label = $Label
-	label.add_theme_color_override("font_color", Color("#211305") if active else Color("#ffe6b3"))
-	label.add_theme_color_override("font_shadow_color", Color.TRANSPARENT if active else Color(0.06, 0.03, 0.01, 0.7))
-	label.add_theme_constant_override("shadow_offset_x", 0)
-	label.add_theme_constant_override("shadow_offset_y", 2)
+func _set_enamel_focus(active: bool) -> void:
+	enamel.lit = active and not disabled
+	label.add_theme_color_override("font_color", EnamelPlate.GOLD if enamel.lit else EnamelPlate.CREAM)
+
+
+func _set_pressed_offset(amount: float) -> void:
+	# Leave the input rectangle and focus neighbors in place.
+	enamel.position.y = amount
+	label.position.y = amount - 2.0
 
 
 func _on_pressed() -> void:
 	AudioManager.play_sfx("click")
 	EventBus.button_pressed.emit(self)
 
+
 func _on_toggled(toggled_on: bool) -> void:
 	AudioManager.play_sfx("click")
 	EventBus.button_toggled.emit(self, toggled_on)
 	is_toggled = toggled_on
 
+
 func _on_focus_entered() -> void:
-	pivot_offset = size / 2
-	if brass_plate:
-		_set_plate_label(true)
+	if enamel:
+		_set_enamel_focus(true)
 		return
+	pivot_offset = size / 2
 	scale = normal_scale + Vector2(0.03, 0.03)
-	var label = get_child(0)
 	label.add_theme_color_override("font_color", Color("#3a240c"))
 
 
 func _on_focus_exited() -> void:
-	if brass_plate:
-		scale = normal_scale
-		_set_plate_label(false)
+	if enamel:
+		_set_pressed_offset(0.0)
+		_set_enamel_focus(false)
 		return
 	scale = normal_scale
-	var label = get_child(0)
 	label.add_theme_color_override("font_color", Color("#2b1a07"))
+
 
 func set_highlighted(active: bool) -> void:
 	if active:
@@ -57,14 +67,14 @@ func set_highlighted(active: bool) -> void:
 
 
 func _on_mouse_entered() -> void:
-	if brass_plate:
-		grab_focus()
+	if disabled:
 		return
-	_on_focus_entered()
+	if enamel:
+		grab_focus()
+	else:
+		_on_focus_entered()
 
 
 func _on_mouse_exited() -> void:
-	if brass_plate:
-		return
-	# if not is_toggled:
-	_on_focus_exited()
+	if not enamel:
+		_on_focus_exited()

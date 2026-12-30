@@ -5,11 +5,13 @@ var current_level_id : int = 0
 var all_level_paths : Array[String] = []
 var levels_path : String = "res://scenes/levels/scenes/"
 
-const PROGRESS_PATH = "res://"
+# F5 keeps local debugging slots. Installed games write to the player’s data folder.
+var progress_path := "res://" if OS.has_feature("editor") and FileAccess.file_exists("res://project.godot") else "user://"
 const LEVELS_PATH = "res://levels.cfg"
 const COLLECTED_IN_LEVEL_TAG = "collected_per_level" # legacy: count per level
 const COLLECTED_MASK_TAG = "collected_mask"
 const INTRO_TAG := "intro_seen"
+const SWITCH_TAG := "switch_learned"
 const FIRST_REPAIR_TAG := "first_gear_repair"
 const SECOND_REPAIR_TAG := "second_gear_repair"
 const CLOCK_WOUND_TAG := "clock_wound"
@@ -122,7 +124,7 @@ func load_progress() -> int:
 	return 0
 
 func _get_file_name(slot_id : int) -> String:
-	var file = PROGRESS_PATH + "progress_slot_" + str(slot_id) + ".cfg"
+	var file = progress_path + "progress_slot_" + str(slot_id) + ".cfg"
 	return file
 
 func save_progress(new_max_level : int ):
@@ -382,6 +384,14 @@ func check_progress_data_for_slot(slot_id: int) -> Dictionary:
 	if cf.load(file_name) == OK:
 		dic["level"] = cf.get_value("progress", MAX_LEVEL_TAG, 0)
 		dic["collected"] = _count_gears(cf)
+		dic["wound"] = cf.get_value("progress", CLOCK_WOUND_TAG, false)
+		dic["story"] = [
+			cf.get_value("progress", INTRO_TAG, false),
+			cf.get_value("progress", FIRST_REPAIR_TAG, false),
+			cf.get_value("progress", SECOND_REPAIR_TAG, false),
+			dic.wound,
+			cf.get_value("progress", MASTERY_TAG, false)
+		]
 		dic["mastery"] = cf.get_value("progress", MASTERY_TAG, false)
 		dic["time"] = cf.get_value("progress", TOTAL_TIME_PLAYED_TAG, 0)
 		dic["deaths"] = cf.get_value("progress", TOTAL_DEATHS_TAG, 0)

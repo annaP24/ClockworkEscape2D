@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="152" viewBox="0 0 350 76">
+  <defs>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff5b9" stop-opacity="1"/>
+      <stop offset="17%" stop-color="#ffda74" stop-opacity="1"/>
+      <stop offset="52%" stop-color="#ffb932" stop-opacity="1"/>
+      <stop offset="96%" stop-color="#dd791b" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#ed9b27" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="enamel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#704218" stop-opacity="1"/>
+      <stop offset="56%" stop-color="#573011" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#3f200d" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffd683" stop-opacity="0.19"/>
+      <stop offset="8%" stop-color="#ffe091" stop-opacity="0.04"/>
+      <stop offset="24%" stop-color="#ffe091" stop-opacity="0"/>
+      <stop offset="76%" stop-color="#ffe091" stop-opacity="0"/>
+      <stop offset="92%" stop-color="#ffe091" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#ffd683" stop-opacity="0.19"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="2" width="350" height="74" rx="15" ry="15" opacity="0.44" fill="#0e0703"/>
+  <rect x="1" y="1" width="348" height="74" rx="14" ry="14" opacity="0.94" fill="#100906"/>
+  <rect x="1.2" y="1.2" width="347.6" height="73.2" rx="14.5" ry="14.5" opacity="1" fill="#86420d"/>
+  <rect x="1.2" y="1.2" width="347.6" height="71" rx="14" ry="14" opacity="1" fill="url(#brass)"/>
+  <rect x="3.65" y="3.65" width="342.7" height="66.1" rx="11.55" ry="11.55" opacity="1" fill="url(#enamel)"/>
+  <rect x="3.65" y="3.65" width="342.7" height="66.1" rx="11.55" ry="11.55" opacity="0.88" fill="url(#band)"/>
+  <path d="M23 22.9L23 28.9" stroke="#ffcd5b" stroke-width="1.15" fill="none" stroke-linecap="round" opacity="0.85"/>
+  <path d="M23 44.9L23 50.9" stroke="#ffcd5b" stroke-width="1.15" fill="none" stroke-linecap="round" opacity="0.85"/>
+  <polygon points="23,27.9 32,36.9 23,45.9 14,36.9" fill="#ffb830" opacity="0.12"/>
+  <polygon points="23,30.9 29,36.9 23,42.9 17,36.9" fill="#ffcc4f" opacity="1"/>
+  <polygon points="23,33.65 26.25,36.9 23,40.15 19.75,36.9" fill="#fff9cf" opacity="1"/>
+  <path d="M327 22.9L327 28.9" stroke="#ffcd5b" stroke-width="1.15" fill="none" stroke-linecap="round" opacity="0.85"/>
+  <path d="M327 44.9L327 50.9" stroke="#ffcd5b" stroke-width="1.15" fill="none" stroke-linecap="round" opacity="0.85"/>
+  <polygon points="327,27.9 336,36.9 327,45.9 318,36.9" fill="#ffb830" opacity="0.12"/>
+  <polygon points="327,30.9 333,36.9 327,42.9 321,36.9" fill="#ffcc4f" opacity="1"/>
+  <polygon points="327,33.65 330.25,36.9 327,40.15 323.75,36.9" fill="#fff9cf" opacity="1"/>
+</svg>

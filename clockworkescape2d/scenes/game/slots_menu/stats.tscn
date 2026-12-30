@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://wbacg0o50cds"]
 
 [ext_resource type="Script" uid="uid://cg82ttf2k0gwf" path="res://scenes/game/slots_menu/stats.gd" id="1_yb37g"]
-[ext_resource type="Texture2D" path="res://scenes/game/assets/menu_plate_warm_brass.png" id="plate"]
+[ext_resource type="Script" path="res://scenes/ui/standard_button/enamel_plate.gd" id="plate"]
 [ext_resource type="FontFile" path="res://scenes/game/assets/Bangers-Regular.ttf" id="brass_font"]
 [ext_resource type="Texture2D" path="res://scenes/collectables/assets/collectable_new_warm_brass.png" id="collectable"]
 [ext_resource type="Texture2D" path="res://scenes/game/statistics/assets/flag_warm_brass.png" id="flag"]
@@ -101,7 +101,8 @@ theme_override_styles/focus = SubResource("Focus")
 toggle_mode = true
 script = ExtResource("1_yb37g")
 
-[node name="Plate" type="TextureRect" parent="."]
+[node name="Plate" type="Control" parent="."]
+texture_filter = 2
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 12.0
@@ -109,9 +110,7 @@ offset_top = 12.0
 offset_right = 296.0
 offset_bottom = 72.0
 mouse_filter = 2
-texture = ExtResource("plate")
-expand_mode = 1
-stretch_mode = 0
+script = ExtResource("plate")
 
 [node name="GoldBadge" type="TextureRect" parent="."]
 unique_name_in_owner = true

@@ -9,7 +9,7 @@ func _ready():
 
 #---------------- Signals ----------------------------------
 func _on_sm_quit_game() -> void:
-	get_tree().quit()
+	AudioManager.quit_game()
 
 func get_camera() -> Camera2D:
 	if state_machine.current_state == state_machine.states["level"]:

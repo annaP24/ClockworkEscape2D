@@ -1,6 +1,11 @@
 extends Control
 class_name SettingsMenu
 
+@export_group("Credits")
+@export var creator_name := "Ana Pavlovic"
+## Leave blank to omit the studio line in the credits.
+@export var studio_name := ""
+
 @onready var music_slider: HSlider = %MusicSlider
 @onready var sfx_slider: HSlider = %SfxSlider
 @onready var brightness_slider: HSlider = %BrightnessSlider
@@ -20,7 +25,17 @@ func _ready() -> void:
 	_fill_sizes()
 	_show_values(SettingManager.music_vol, SettingManager.sfx_vol, SettingManager.brightness)
 	get_window().size_changed.connect(_update_display_note)
+	%Controls.pressed.connect(_show_page.bind("Controls", %Controls))
+	%Credits.pressed.connect(_show_page.bind("Credits", %Credits))
 	music_slider.grab_focus()
+
+
+func _show_page(title: String, button: Control) -> void:
+	var panel := preload("res://scenes/game/menu_panel.gd").new()
+	panel.open(self, title, button, {
+		"creator": creator_name.strip_edges(),
+		"studio": studio_name.strip_edges(),
+	})
 
 
 func _draw() -> void:

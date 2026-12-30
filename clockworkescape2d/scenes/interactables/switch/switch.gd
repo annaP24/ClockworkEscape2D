@@ -15,6 +15,7 @@ var is_active_emitted : bool = false
 var is_not_active_emitted : bool = true
 
 var player : PlayerFsmCustomDataLayer
+var ratchet: AudioStreamPlayer
 
 func _process(delta: float) -> void:
 	var moving := is_instance_valid(player) and player.is_player_moving
@@ -22,11 +23,28 @@ func _process(delta: float) -> void:
 		is_active_emitted = moving
 		is_not_active_emitted = !moving
 		if moving:
+			if not Engine.is_editor_hint():
+				_start_ratchet()
 			is_active.emit()
 		else:
+			if ratchet:
+				ratchet.stop()
 			is_not_active.emit()
 	if moving:
 		rotate_switch(delta)
+
+
+func _start_ratchet() -> void:
+	if not ratchet:
+		ratchet = AudioStreamPlayer.new()
+		var clip := preload("res://assets/sounds/clockwork/ratchet.wav")
+		clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		clip.loop_end = roundi(clip.get_length() * clip.mix_rate)
+		ratchet.stream = clip
+		ratchet.bus = &"SFX"
+		ratchet.process_mode = Node.PROCESS_MODE_PAUSABLE
+		add_child(ratchet)
+	ratchet.play()
 
 
 func rotate_switch(delta: float) -> void:

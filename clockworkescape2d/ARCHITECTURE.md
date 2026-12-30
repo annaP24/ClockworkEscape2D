@@ -1,257 +1,90 @@
-# Clockwork Escape 2D - Architecture Guide
+# Clockwork Escape 2D — Architecture and handoff
 
-## Overview
+Updated 30 December 2026 · Godot 4.7 · Tested with 4.7.1 on Windows
 
-**Engine**: Godot 4.x  
-**Architecture Style**: Component-based + Event-driven  
-**Communication Pattern**: Bottom-to-top signals via EventBus  
-**Code Style**: Static typed GDScript, strongly typed signals
+Start with [Gameplan.md](Gameplan.md) for the open checklist. **The next priority is a fresh campaign playthrough**, especially entering level 40 with exactly 77 gears and returning for 100% after finishing with 80. Check the [verification record](#verification-record) before treating a risk as a confirmed bug.
 
----
+This directory, beside [project.godot](project.godot), is the live Godot project. Use the level numbers shown to players. [Progress.txt](Progress.txt) and [fsm.md](fsm.md) are historical notes. The screen state machine is already in use.
 
-## Architecture Diagram
+## How the game runs
 
-```
-┌─────────────────────────────────────────────────────┐
-│                   WORLD.GD (Orchestrator)           │
-│      Manages game state & level transitions         │
-└─────────────────────────────────────────────────────┘
-                           ▲
-                           │ (listens)
-                           │
-┌──────────────────────────────────────────────────────┐
-│                    EVENT BUS (Singleton)             │
-│   Global signal hub: menu, level, settings, player   │
-│   Pattern: All emissions flow UP from child scenes   │
-└──────────────────────────────────────────────────────┘
-         ▲                      ▲                 ▲
-         │ (emits)             │ (emits)       │ (emits)
-         │                     │               │
-   ┌──────────┐          ┌───────────┐  ┌──────────────┐
-   │ UI/MENUS │          │  LEVELS   │  │ PLAYER CHAR. │
-   │ Scenes   │          │ Obstacles │  │  + FSM       │
-   └──────────┘          └───────────┘  └──────────────┘
-         │                    │                │
-         └────────────────────┼────────────────┘
-         (direct refs ↓)      │ (components)
-                         ┌────┴─────┐
-                         │ MANAGERS  │
-                         │ (Audio,   │
-                         │ Game,     │
-                         │ Visuals)  │
-                         └───────────┘
+[game.tscn](scenes/game/game.tscn) starts the game. The root node is `Game`, with the `World` class in [game.gd](scenes/game/game.gd). It exposes the active camera and delegates screen changes to [StateMachine.gd](scenes/game/FSM/StateMachine.gd).
+
+```text
+StartMenu
+├── SettingsMenu  →  Controls or Credits
+└── SlotsMenu     →  Replay Story
+    └── LevelPickMenu  ⇄  Level
 ```
 
----
+- **Screens.** The children of `Game/FSM/StateMachine` extend [WorldViewState](scenes/game/FSM/WorldViewState.gd). Each owns `enter()` and `exit()` and emits `request_change`. Menus and playable rooms load under `Game/Scene`. Level Select attaches directly to `Game`.
+- **Room loading.** [level_pick_state.gd](scenes/game/FSM/level_pick_state.gd) passes the scene path and player-facing ID to `GameSession.set_level_request()`. [level_state.gd](scenes/game/FSM/level_state.gd) loads the room, assigns `level_id` before adding it to the tree, tracks play time and disconnects signals on exit.
+- **Cross-scene events.** [EventBus.gd](scenes/managers/EventBus.gd) carries `exit_animation_finished`, `key_collected` and level navigation events. The ordinary exit calls `Level._finish_level()`. Death triggers `level_restart_requested` automatically. Pause offers **Resume and Quit only**. Gameplay pauses on focus loss. The finale can return to the map or Start Menu.
+- **Player.** [character.gd](scenes/character_custom_data_layer/character.gd) has a separate [CompFsmNode](core/general/comp_fsm_node.gd). Its [states](scenes/character_custom_data_layer/fsm) use `Enter(player)`, `Update`, `Physics_Update` and `Exit`. Running off a platform enters Fall with a brief jump grace period. Reuse the [hitbox](core/comp_2d_hitbox.gd) and [hurtbox](core/comp_2d_hurtbox.gd) components for hazards.
+- **Gear walls.** [WallState](scenes/character_custom_data_layer/fsm/wall_state.gd) follows the corner until the player reaches flat ground. In level 5, hold D as you climb with W. Crossing onto the second tile should keep running speed without a new key press or a landing cue. Check the reverse direction in level 32 and both directions around the T2 loop.
+- **Player death.** [gear_break.gd](scenes/character_custom_data_layer/gear_break.gd) splits the current 64 × 64 wheel in its impact pose and keeps its material for the gold reward. Its `finished` signal triggers one respawn after 0.48 seconds. The old `broken_dark` frames are unused. Check both spike hits and overlapping damage when changing this effect.
 
-## Core Patterns
+[project.godot](project.godot) declares the autoloads. `GameSaveManager` owns persistence, `GameSession` holds the current request and device state, and `CutSceneManager` coordinates the camera and gameplay freeze. `AudioManager`, `SettingManager`, `VisualsManager` and `FadeScreen` handle sound, preferences and presentation. `Debug` defaults to off.
 
-### 1. **EventBus (Global Signal Hub)**
+## Campaign and tutorial design
 
-**File**: `scenes/managers/EventBus.gd`
+[levels.cfg](levels.cfg) defines the order of the 40 inherited [rooms](scenes/levels/scenes). `level_id` starts at 1. `GameSaveManager.all_level_paths` starts at index 0. The `_j` and `_d` suffixes indicate Double Jump and Dash requirements. Order the pickup rooms before any other rooms that require the ability.
 
-Central singleton routing all game events. Decouples scenes — UI doesn't need references to World, and vice versa.
+| Level | Scene or range | Design to preserve |
+| --- | --- | --- |
+| 1 | `level_t1.tscn` | Skippable intro. Movement after landing, then jump, wall jump, breakable platforms and a running jump over spikes. |
+| 2 | `level_t2.tscn` | Gear walls, spikes, corners and wall jumps. Keep the third gear by the right wall above the spikes. |
+| 3–20 | Basic movement | Level 4 is `level_13.tscn` and introduces wheel switches. Level 15 is `level_1.tscn`. Preserve Ana’s far-left `SpawnMarker` at `(224, 736)`. |
+| 21–23 | `level_16_j.tscn` starts this group | Learn Double Jump in 21. Press Space / A again in midair. |
+| 24–39 | `level_31_d_j.tscn` starts this group | Learn Dash in 24 with Shift / X. Both abilities remain available. |
+| 40 | `level_40_d_j.tscn` | Both abilities, three gears, winding key and the open shaft on the far right. |
 
-**Signal Categories**:
-- `menu_*` — Main menu interactions
-- `settings_*` — Settings/preferences
-- `world_*` — UI state changes
-- `level_*` — Level control (quit, restart, return)
-- `player_*` — Player state changes
-- `save_slot_*` — Progression/save system
+[Tutorial scripts](scenes/game/tutorials) teach mechanics. Keep the [dotted arrows](scenes/game/tutorial_arrow/tutorial_arrow.gd) curved for jumps and avoid marking routine routes. Power pickups use a particle burst and a device-aware prompt that waits for a new press. Keep the pickup free of rings and overhead labels. [level_base.gd](scenes/levels/level_base.gd) blocks the lesson exit until the pickup is claimed.
 
-**Usage**:
-```gdscript
-# UI emits (child → parent via EventBus)
-EventBus.menu_start_game.emit()
+New rooms inherit [level_base.tscn](scenes/levels/level_base.tscn) and contain three gears. When reordering, update `[gear_save_ids]` in `levels.cfg` to keep each room’s original save key. Keep the order of gear nodes within each scene stable. Check `ABILITY_ROOMS` when moving lessons. Changing the room count also affects the level picker, save constants and clock face.
 
-# World listens
-EventBus.connect("menu_start_game", _on_menu_start_game)
-```
+## Saves and completion
 
-**Key Rule**: Signals **always flow upward**. Direct node references flow **downward only**.
+[GameSaveManager.gd](scenes/managers/GameSaveManager.gd) reads `progress_slot_1.cfg` through `progress_slot_3.cfg`. Run automated save tests in a separate project copy with isolated preferences. Preserve the creator’s saves.
 
----
+| Run mode | Behavior |
+| --- | --- |
+| F5 from project | Campaign saves stay in `res://` for debugging. |
+| F6 on a room | Practice with temporary abilities inferred from lesson order. Level 40 starts with 80 gears for testing. Use campaign mode to test the entry lock. |
+| Export | Slots use `user://`. [SettingManager.gd](scenes/managers/SettingManager.gd) uses `user://settings.cfg` with a legacy project fallback. |
 
-### 2. **FSM (Finite State Machine)**
+- A slot records finished levels in `max_level`. Each room uses a three-bit `collected_mask`. Old `collected_per_level` counts map to the first N bits. The total is the sum of unique bits across all rooms.
+- `Level.run_mask` belongs to one attempt. On a successful exit, `commit_level_collectables()` merges it with the saved mask using bitwise OR. Dying or quitting discards the new gears. Ability unlocks and seen-story flags persist separately.
+- [Level Select](scenes/game/level_pick/level_pick.gd) shows repair out of **80** and collection out of **120**. [Save cards](scenes/game/slots_menu/stats.gd) weight levels at 60% and gears at 40%. Finishing 40 rooms with 80 gears gives **86.7%**. The `clock_wound` flag controls **Clock Restored** independently of that percentage.
 
-**Files**: 
-- `core/general/comp_fsm_node.gd` — FSM controller
-- `core/general/state.gd` — Base state class
-- `scenes/character_custom_data_layer/fsm/*.gd` — 9 state implementations
+## Story triggers
 
-**State Lifecycle**:
-1. `Enter(player)` — Initialize state (set animations, timers)
-2. `Update(delta)` — Frame-based logic
-3. `Physics_Update(delta)` — Physics-based logic
-4. `Exit()` — Cleanup
+1. **Opening.** [CutSceneManager.gd](scenes/managers/CutSceneManager.gd) plays [opening.gd](scenes/game/intro/opening.gd) over the first room before spawning the player. Skipping and watching both lead to the movement lesson.
+2. **40 and 80 unique gears.** [Level](scenes/levels/level_base.gd) queues the threshold at pickup and waits for a live, grounded player. The first and second repair scenes set `first_gear_repair` and `second_gear_repair` after playback. Death before landing drops the queue. A seen repair stays seen even if the player later loses the unsaved gears. The clock hands remain still through both repairs.
+3. **Entry to 40.** Finish level 39. `gears_needed_to_enter_final()` checks whether saved gears plus unclaimed gears in 40 can reach 80. With all three available, 76 is locked and 77 can enter. Selecting a locked final room explains the shortfall.
+4. **Key and climb.** [key.gd](scenes/game/end_scene/key.gd) signals [last_exit.gd](scenes/interactables/exit/last_exit.gd). The ceiling opens when the player has the key and at least 80 gears, once any pending repair has finished. While short, the hint counts the remaining gears. Once ready, a fading line and rising gold sparks point up the far-right wall without pausing. Keep the upper-right opening free of a visible door.
+5. **Winding.** [end_scene.gd](scenes/game/end_scene/end_scene.gd) waits for the player to turn the key. Its `wound` signal calls `Level.on_clock_wound()`, the successful exit for 40. This commits the gears and sets `clock_wound`. [clock_face.gd](scenes/game/end_scene/clock_face.gd) syncs the hands to local system time and ticks once per second.
+6. **120 gears.** `golden_gear` unlocks Master of Clockwork, the gold badge, player skin and trail. This can happen when winding with 120 or on a later successful exit after the clock is restored. Keep both rewards visible.
 
-**Example**: Player movement states (Idle → Run → Jump → Fall)
+## Menus, art and sound
 
-**Debouncing**: 0.2s timer prevents rapid transitions (prevents collision/animation bugs).
+- [menu_panel.gd](scenes/game/menu_panel.gd) serves Controls, Credits and Replay Story. [story_view.gd](scenes/game/story_view.gd) plays five unlockable scenes in a separate viewport. Replay must leave campaign progress untouched.
+- The creator is **Ana Pavlovic**. In [settings_menu.tscn](scenes/game/settings_menu/settings_menu.tscn), select `Settings → Inspector → Credits → Studio Name`. The empty field hides the studio row. No studio name has been chosen.
+- Rectangular actions share [enamel_button.tscn](scenes/ui/standard_button/enamel_button.tscn), including buttons created by code. Set the label and size on each instance. [enamel_plate.gd](scenes/ui/standard_button/enamel_plate.gd) draws the dark enamel and illuminated diamonds at both ends and also styles the save-card headers. Level Select arrows and tutorial backplates have their own artwork.
+- Keep the warm brass palette, Bangers lettering, bolt details on wheels and gates, clean key silhouette and uncluttered level picker. Check the 1280 × 830 viewport at other sizes.
+- [AudioManager.gd](scenes/managers/AudioManager.gd) plays Quiet Hours and adds a soft filtered layer for restored saves. The separate music take could not be generated. The game uses the existing recording for both mixes. [level_audio.gd](scenes/levels/level_audio.gd) owns room ambience. Keep jump takeoff quiet and retain the landing, wheel, gate, break and death cues. Fresh SFX volume defaults to 50%.
+- Follow [project conventions](.github/copilot-instructions.md). Prefer typed GDScript, exported settings, cached node references and signals between independent scenes. Use the [object pool](core/comp_object_pool.gd) for repeated spawns where useful.
 
----
+## Verification record
 
-### 3. **Component-Based Architecture**
+These results come from isolated Godot runs with sample saves and simulated inputs. The temporary test scripts were removed.
 
-**Files**:
-- `core/comp_2d_hitbox.gd` — Offensive collision (Area2D wrapper)
-- `core/comp_2d_hurtbox.gd` — Defensive collision (receives damage)
-- `core/comp_object_pool.gd` — Object pooling 
+| Checked | Evidence and limits |
+| --- | --- |
+| Room openings | Five short trials in each room found safe starts and three gears per room. These trials did not verify every route. |
+| Playable routes | Cleared 21–24 with three gears each, plus 32 and 40. The final climb and winding succeeded with 79 and 81 saved gears at entry. The complete route starting with 77 gears still needs testing. |
+| Difficulty | Climbs worked in 3 and 10. Three of twelve scripted approaches cleared the opening drop in 9. Observe a human player before deciding whether to change those rooms. |
+| Menus and story | Checked credit layouts, badges, hint timing, focus pause, replay of all five scenes and unchanged test save data. A physical controller and additional display sizes still need testing. |
+| Windows | A test PCK loaded 40 rooms with editor saves excluded. That pack predates the new level 40 hint. A standalone EXE remains untested. Only 4.6 templates were installed at the last check. Rebuild from current sources with matching templates and [export_presets.cfg](export_presets.cfg). |
 
-**Pattern**: Reusable components avoid inheritance bloat.
-
-**Example Damage Flow**:
-```
-Obstacle.Comp2dHitbox.area_entered()
-  → Comp2dHurtbox.take_damage()
-    → emit hurt(damage)
-      → Character FSM handles (damage animation or death)
-        → emit player_died
-          → EventBus propagates to World
-```
-
----
-
-### 4. **Managers (Singletons)**
-
-**Autoloaded Managers** (defined in `project.godot`):
-
-| Manager | Purpose | Key Methods |
-|---------|---------|-------------|
-| `GameManager` | Save/load progress, level tracking | `save_progress()`, `load_progress()` |
-| `AudioManager` | Music/SFX pooling, volume control | `play_sfx()`, `play_music()` |
-| `VisualsManager` | UI effects (hover, transitions) | Custom visual effects |
-| `FadeScreen` | Screen transitions | `fade_out()`, `fade_in()` |
-| `EventBus` | Global signal routing | All signal definitions |
-
-**Initialization Order** (in `world.gd._initialize_managers()`):
-1. GameManager (load saves first)
-2. AudioManager (configure from GameManager state)
-3. VisualsManager (prepare UI effects)
-
----
-
-### 5. **Scene Hierarchy**
-
-```
-World (Root orchestrator)
-├── StartMenu (UI)
-├── SettingsMenu (UI)
-├── SaveSlotsView (UI)
-├── WorldMap (Level selection)
-├── Scene (dynamically loaded level)
-│   ├── Player (CharacterBody2D)
-│   │   ├── FSM (CompFsmNode)
-│   │   │   ├── StateIdle
-│   │   │   ├── StateRun
-│   │   │   ├── StateJump
-│   │   │   ├── StateFall
-│   │   │   └── StateWallSlide
-│   │   └── Hurtbox (Comp2dHurtbox)
-│   ├── Obstacles (Spike, Lightning, etc.)
-│   │   └── Hitbox (Comp2dHitbox)
-│   ├── Collectables (instances of collectable.tscn)
-│   ├── Platforms
-│   └── ExitPlatform (level completion)
-└── CanvasLayers
-    └── BrightnessLayer (shader effects)
-```
-
----
-
-## Communication Patterns
-
-### Upward (Child → Parent via EventBus)
-
-```gdscript
-# Child emits
-EventBus.level_completed.emit()
-
-# Parent listens
-EventBus.connect("level_completed", _on_level_completed)
-```
-
-### Downward (Parent → Child via exports or @onready)
-
-```gdscript
-# Parent exports reference
-@export var player: Node2D
-
-# Child gets reference via @onready
-@onready var animation_player: AnimationPlayer = $AnimationPlayer
-```
-
-### Horizontal (Scene ↔ Scene via EventBus)
-
-```gdscript
-# UI listens to level events
-EventBus.connect("level_quit_requested", _on_level_quit)
-
-# Level emits completion
-EventBus.level_completed.emit()
-```
-
----
-
-## Performance Considerations
-
-### Object Pooling (for high-frequency objects)
-
-**Use `CompObjectPool` for**:
-- Collectables (spawn frequently)
-- Particle effects (sparks, explosions)
-- Projectiles (if added later)
-
-**Example**:
-```gdscript
-var collectable_pool = CompObjectPool.new("res://scenes/collectables/collectable.tscn", 20)
-var instance = collectable_pool.get_instance()
-instance.position = spawn_pos
-# Later:
-collectable_pool.return_instance(instance)
-```
-
-
----
-
-## Adding New Features
-
-### Adding a New Level
-
-1. Create `scenes/levels/level_XX.tscn`
-2. Inherit from `level_base.gd`
-3. Place obstacles, collectables, platforms
-4. Create exit platform connecting to `level_completed` signal
-
----
-
-## Code Guidelines (from .github/github-instructions.md)
-
-✅ **Do**:
-- Use static typing: `var x: int = 5`
-- Keep functions small and focused
-- Cache frequently accessed nodes with `@onready`
-- Use signals for cross-scene communication
-- Prefer `@export` for node configuration
-- Use object pooling for high-frequency spawns
-
-❌ **Avoid**:
-- Godot 3.x syntax
-- Deeply nested code (refactor into functions)
-- Hardcoded screen resolutions
-- Repeated `get_node()` calls in `_process()`
-- Direct node references between independent scenes (use EventBus instead)
-
----
-
-## Debugging Tips
-
-1. **EventBus signal flow**: Add `print()` statements in emit sites to trace signal path
-2. **FSM state changes**: Log state transitions in `CompFsmNode.change_state()`
-3. **Physics issues**: Check `_physics_process()` frame rate and collision masks
-4. **Performance**: Use Godot's built-in profiler (Debug → Monitor) to check frame time
-
----
-
-**Last Updated**: 2026-08-20
+Record new findings and retests in [Gameplan.md](Gameplan.md). Update this guide when the underlying rules or implementation change.

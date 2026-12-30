@@ -63,6 +63,7 @@ func _physics_process(delta: float) -> void:
 				phase = Phase.WARNING
 			Phase.WARNING:
 				phase = Phase.FALL
+				AudioManager.play_sfx("fracture", 0.06)
 				solid.disabled = true
 				plate.hide()
 			Phase.FALL:
