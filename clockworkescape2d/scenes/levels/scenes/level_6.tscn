@@ -102,7 +102,6 @@ position = Vector2(77, 321)
 position = Vector2(451, 129)
 
 [node name="SpiderWeb_Full4" parent="Deco" parent_id_path=PackedInt32Array(1046691773) index="5" unique_id=444961560 instance=ExtResource("8_a0is3")]
-z_index = -1
 position = Vector2(1044, 126)
 
 [node name="ChainI" parent="Deco" parent_id_path=PackedInt32Array(1046691773) index="6" unique_id=1937562728 instance=ExtResource("9_fgph2")]

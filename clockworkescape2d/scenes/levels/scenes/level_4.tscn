@@ -121,15 +121,12 @@ position = Vector2(1952, 352)
 position = Vector2(889, 65)
 
 [node name="SpiderWeb_Full2" parent="Deco" parent_id_path=PackedInt32Array(1046691773) index="1" unique_id=89275971 instance=ExtResource("8_r37kt")]
-z_index = -1
 position = Vector2(192, 577)
 
 [node name="SpiderWeb_Full4" parent="Deco" parent_id_path=PackedInt32Array(1046691773) index="2" unique_id=1117580921 instance=ExtResource("8_r37kt")]
-z_index = -1
 position = Vector2(1903, 1184)
 
 [node name="SpiderWeb_Full3" parent="Deco" parent_id_path=PackedInt32Array(1046691773) index="3" unique_id=1211769180 instance=ExtResource("8_r37kt")]
-z_index = -1
 position = Vector2(1155, 577)
 
 [node name="ChainU" parent="Deco" parent_id_path=PackedInt32Array(1046691773) index="4" unique_id=1653464195 instance=ExtResource("9_yp4yq")]

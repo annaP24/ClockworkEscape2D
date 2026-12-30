@@ -116,7 +116,7 @@ _data = {
 }
 
 [node name="Background" type="Node2D" unique_id=313789462]
-z_index = -2
+z_index = -4
 script = ExtResource("1_78gbh")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1993750934]
